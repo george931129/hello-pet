@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F4F1EA">
+<title>Hello Pet</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<style>
+  @font-face {
+    font-family: 'ChironGoRoundTC';
+    src: url('./ChironGoRoundTC-400R.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --font-main: 'ChironGoRoundTC', -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --bg-cream: #F4F1EA;
+    --card-bg: #FAF8F4;
+    --card-sub: #EFECE4;
+    --border-soft: #E2DDD2;
+    --text-dark: #4A4742;
+    --text-muted: #8C867C;
+    /* 莫蘭迪三色達標與主題色 */
+    --morandi-red: #D49A94;
+    --morandi-yellow: #DFC38C;
+    --morandi-blue: #8DA4B8;
+    --morandi-blue-light: #DCE5EC;
+    --bowl-color: #8DA4B8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-cream);
+    color: var(--text-dark);
+  }
+
+  /* 完全貼合手機螢幕寬度，不留多餘外邊距 */
+  .app-shell {
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-cream);
+    padding: 10px 12px 8px;
+    gap: 8px;
+  }
+
+  /* 頂部列（無多餘按鈕與表情包） */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .app-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--morandi-blue-light);
+    border: 1px solid var(--border-soft);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .app-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .app-name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .pet-badge {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .top-kcal-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: #425B70;
+    background: var(--morandi-blue-light);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+
+  /* 主視圖容器 */
+  .view-container {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+  }
+
+  .page {
+    display: none;
+    height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .page.active {
+    display: flex;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 8px 11px;
+  }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .label-sm {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  select, input[type="text"], input[type="number"] {
+    background: var(--card-sub);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12.5px;
+    color: var(--text-dark);
+    outline: none;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border-soft);
+    background: var(--card-sub);
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    color: var(--text-dark);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* ================= 分頁 1：首頁 ================= */
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--card-sub);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 4px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--bowl-color);
+    border-radius: 99px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  /* 餐別選擇 */
+  .meal-chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .meal-chip {
+    padding: 4px 2px;
+    text-align: center;
+    font-size: 11.5px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--card-sub);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .meal-chip.active {
+    background: var(--bowl-color);
+    color: #FFFFFF;
+    border-color: var(--bowl-color);
+  }
+
+  /* 三條主食直接拉動區 */
+  .staple-row {
+    background: var(--card-sub);
+    border-radius: 9px;
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .slider-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--bowl-color);
+    height: 5px;
+    cursor: pointer;
+  }
+
+  .gram-box {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+  .gram-box input {
+    width: 38px;
+    border: none;
+    background: transparent;
+    padding: 1px;
+    text-align: right;
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+
+  /* 其他副食滾輪選擇列 */
+  .other-food-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--card-sub);
+    padding: 5px 8px;
+    border-radius: 9px;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 7px;
+    border: none;
+    border-radius: 9px;
+    background: var(--morandi-blue);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .save-btn:active { opacity: 0.85; }
+
+  /* 首頁下半部雙欄：左側今日進食清單 ＋ 右側保健品待辦小格 */
+  .bottom-split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 7px;
+  }
+
+  .sub-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+  }
+
+  .scroll-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+  }
+  .scroll-list::-webkit-scrollbar { width: 2.5px; }
+  .scroll-list::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 99px; }
+
+  .log-item {
+    background: var(--card-sub);
+    padding: 5px 7px;
+    border-radius: 7px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .todo-item {
+    background: var(--card-sub);
+    padding: 5px 7px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .todo-item.done {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+  .todo-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1.5px solid var(--morandi-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+    background: var(--card-bg);
+  }
+  .todo-item.done .todo-box {
+    background: var(--morandi-blue);
+    color: #fff;
+  }
+
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 1px 3px;
+  }
+
+  /* ================= 分頁 2：達標日曆（無彈窗，日期在左上角） ================= */
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin: 4px 0 3px;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-cell {
+    height: 52px;
+    border-radius: 8px;
+    background: var(--card-sub);
+    padding: 3px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    overflow: hidden;
+  }
+  .cal-cell.empty {
+    background: transparent;
+    cursor: default;
+  }
+  /* 三色莫蘭迪達標底色 */
+  .cal-cell.lvl-red {
+    background: var(--morandi-red);
+    color: #FFFFFF;
+  }
+  .cal-cell.lvl-yellow {
+    background: var(--morandi-yellow);
+    color: #4A4742;
+  }
+  .cal-cell.lvl-blue {
+    background: var(--morandi-blue);
+    color: #FFFFFF;
+  }
+  .cal-cell.selected {
+    border-color: var(--text-dark);
+  }
+
+  .cal-cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    line-height: 1;
+  }
+  .cal-date-num {
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .cal-mood-icon {
+    font-size: 11px;
+  }
+  .cal-cell-note {
+    font-size: 9px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.92;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+
+  /* 日曆下方直接編輯心情符號、文字與查看當日紀錄 */
+  .mood-picker {
+    display: flex;
+    gap: 5px;
+  }
+  .mood-btn {
+    border: 1px solid var(--border-soft);
+    background: var(--card-sub);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .mood-btn.active {
+    border-color: var(--text-dark);
+    background: var(--morandi-blue-light);
+  }
+
+  /* ================= 分頁 3：設定資料庫 ================= */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .swatch-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+  .swatch-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+  .swatch-item.active .swatch-circle {
+    border-color: var(--text-dark);
+    transform: scale(1.1);
+  }
+  .swatch-label {
+    font-size: 9.5px;
+    color: var(--text-muted);
+  }
+
+  .main-group-btn {
+    border: 1px solid var(--border-soft);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 10.5px;
+    cursor: pointer;
+    margin-right: 4px;
+  }
+  .main-group-btn.active {
+    background: var(--morandi-blue);
+    color: #FFFFFF;
+    border-color: var(--morandi-blue);
+    font-weight: 700;
+  }
+
+  /* ================= 分頁 4：寵物設定 ================= */
+  .folder-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    flex: 1;
+    scrollbar-width: none;
+  }
+  .folder-tabs::-webkit-scrollbar { display: none; }
+
+  .folder-tab {
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .folder-tab.active {
+    background: var(--text-dark);
+    color: var(--bg-cream);
+    border-color: var(--text-dark);
+  }
+
+  .ratio-editor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-sub);
+    padding: 6px 9px;
+    border-radius: 9px;
+    gap: 6px;
+  }
+
+  /* ================= 底部 4 分頁導覽 ================= */
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    padding: 7px 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: var(--morandi-blue);
+    color: #FFFFFF;
+  }
+
+  /* 簡易新增彈窗（僅用於新增食物／待辦／寵物） */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 71, 66, 0.38);
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 340px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-cancel {
+    flex: 1;
+    padding: 7px;
+    border-radius: 9px;
+    border: 1px solid var(--border-soft);
+    background: var(--card-sub);
+    color: var(--text-dark);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .btn-confirm {
+    flex: 1;
+    padding: 7px;
+    border-radius: 9px;
+    border: none;
+    background: var(--morandi-blue);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-dark);
+    color: var(--bg-cream);
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 80;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 頂部列（無多餘表情包與音效鈕） -->
+  <header class="top-bar">
+    <div class="brand-left">
+      <div class="app-avatar">
+        <img src="./icon.png" alt="Hello Pet" onerror="this.style.display='none';this.parentElement.textContent='HP';">
+      </div>
+      <span class="app-name">Hello Pet</span>
+      <span class="pet-badge" id="activePetBadge" onclick="goTab(3)">柔柔</span>
+    </div>
+    <span class="top-kcal-pill" id="topKcalPill">0 / 230 kcal</span>
+  </header>
+
+  <main class="view-container">
+
+    <!-- ==================== 分頁 1：首頁 ==================== -->
+    <section class="page active" id="page-home">
+      <!-- 碗進度與飲水摘要 -->
+      <div class="card" style="padding:7px 11px;">
+        <div class="row-between">
+          <span style="font-size:12.5px;font-weight:700;" id="homeBowlTitle">柔柔專屬碗 (100g)</span>
+          <span style="font-size:11.5px;color:var(--text-muted);" id="homeWaterText">喝水 0 / 185 ml</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="homeProgressFill" style="width:0%;"></div>
+        </div>
+        <div class="row-between" style="font-size:11px;color:var(--text-muted);">
+          <span id="homeRemainText">還差 230 kcal</span>
+          <span id="nextMealAdvice" style="color:#425B70;font-weight:600;">建議軟飼料約 75g</span>
+        </div>
+      </div>
+
+      <!-- 餐別 ＋ 三條主食直接拉動 ＋ 其他副食滾輪 -->
+      <div class="card" style="display:flex;flex-direction:column;gap:5px;">
+        <div class="meal-chips" id="mealChips">
+          <div class="meal-chip active" data-meal="早餐" onclick="selectMeal(this)">早餐</div>
+          <div class="meal-chip" data-meal="午餐" onclick="selectMeal(this)">午餐</div>
+          <div class="meal-chip" data-meal="晚餐" onclick="selectMeal(this)">晚餐</div>
+          <div class="meal-chip" data-meal="宵夜" onclick="selectMeal(this)">宵夜</div>
+        </div>
+
+        <!-- 三條主食直接滑桿區 -->
+        <div id="stapleSlidersContainer" style="display:flex;flex-direction:column;gap:5px;"></div>
+
+        <!-- 其他副食滾輪選擇（雞肉／罐頭等） -->
+        <div class="other-food-row">
+          <span style="font-size:11.5px;font-weight:700;white-space:nowrap;">其他</span>
+          <select id="otherFoodSelect" style="flex:1;min-width:0;padding:3px 6px;font-size:12px;" onchange="updatePreviewTotal()"></select>
+          <select id="otherGramSelect" style="width:66px;padding:3px 4px;font-size:12px;" onchange="updatePreviewTotal()"></select>
+        </div>
+
+        <button class="save-btn" id="homeSaveBtn" onclick="saveAllSelectedFoods()">儲存本餐紀錄（+0 kcal）</button>
+      </div>
+
+      <!-- 下半部雙欄：今日進食紀錄 ＋ 保健品待辦小格 -->
+      <div class="bottom-split">
+        <div class="sub-panel">
+          <div class="row-between">
+            <span class="label-sm">今日已吃紀錄</span>
+            <span class="label-sm" id="todayGramsBadge">0g</span>
+          </div>
+          <div class="scroll-list" id="homeTodayLogList"></div>
+        </div>
+
+        <div class="sub-panel">
+          <div class="row-between">
+            <span class="label-sm">今日待辦</span>
+            <span class="label-sm" id="todoDoneBadge">0/0</span>
+          </div>
+          <div class="scroll-list" id="homeTodoList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：達標日曆 ==================== -->
+    <section class="page" id="page-calendar">
+      <div class="card" style="padding:8px 10px;">
+        <div class="row-between">
+          <button class="mini-btn" onclick="changeMonth(-1)">上個月</button>
+          <span style="font-size:14px;font-weight:700;" id="calMonthTitle">2026年 12月</span>
+          <button class="mini-btn" onclick="changeMonth(1)">下個月</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--morandi-red);"></i>未達50%</span>
+          <span><i class="legend-dot" style="background:var(--morandi-yellow);"></i>60~79%</span>
+          <span><i class="legend-dot" style="background:var(--morandi-blue);"></i>80%以上達標</span>
+        </div>
+      </div>
+
+      <!-- 點擊日期後直接顯示與編輯心情、文字、明細（無彈窗） -->
+      <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;">
+        <div class="row-between">
+          <span style="font-size:12.5px;font-weight:700;" id="calSelectedLabel">2026-12-03</span>
+          <span style="font-size:12px;font-weight:700;color:#425B70;" id="calSelectedKcal">0 / 230 kcal</span>
+        </div>
+
+        <!-- 選擇日曆心情符號與輸入顯示在日曆格上的文字 -->
+        <div class="row-between">
+          <div class="mood-picker" id="moodPicker">
+            <button class="mood-btn" data-mood="" onclick="setDayMood('')">無</button>
+            <button class="mood-btn" data-mood="🥰" onclick="setDayMood('🥰')">🥰</button>
+            <button class="mood-btn" data-mood="😋" onclick="setDayMood('😋')">😋</button>
+            <button class="mood-btn" data-mood="🥱" onclick="setDayMood('🥱')">🥱</button>
+            <button class="mood-btn" data-mood="🤢" onclick="setDayMood('🤢')">🤢</button>
+          </div>
+          <input type="text" id="calNoteInput" placeholder="輸入日曆小字（如：吃光光）" style="flex:1;min-width:0;" oninput="setDayNote(this.value)">
+        </div>
+
+        <div class="scroll-list" id="calDayLogs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：設定資料庫 ==================== -->
+    <section class="page" id="page-db">
+      <!-- 碗設定（無圖片匯入） -->
+      <div class="card">
+        <div class="row-between" style="margin-bottom:5px;">
+          <span class="label-sm">碗設定（莫蘭迪 10 色）</span>
+          <span class="label-sm" id="selectedColorName">霧霾藍</span>
+        </div>
+        <div class="row-between">
+          <input type="text" id="setBowlName" placeholder="碗名稱" style="flex:1;" onchange="saveBowlSettings()">
+          <div class="gram-box" style="padding:3px 7px;">
+            <input type="number" id="setBowlCap" min="10" max="2000" style="width:48px;" onchange="saveBowlSettings()">
+            <span style="font-size:11px;color:var(--text-muted);">g/ml</span>
+          </div>
+        </div>
+        <div class="swatch-grid" id="morandiSwatches"></div>
+      </div>
+
+      <!-- 食物資料庫（主食三條 ＋ 其他副食） -->
+      <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;">
+        <div class="row-between">
+          <span class="label-sm">食物資料庫（前3項主食顯示於首頁拉桿）</span>
+          <button class="mini-btn" style="background:var(--morandi-blue);color:#fff;border:none;" onclick="openModal('foodModal')">＋ 新增食物</button>
+        </div>
+        <div class="scroll-list" id="dbFoodList"></div>
+      </div>
+
+      <!-- 每日待辦事項設定（魚油／保健品） -->
+      <div class="card" style="height:125px;display:flex;flex-direction:column;gap:5px;">
+        <div class="row-between">
+          <span class="label-sm">保健品／每日待辦清單設定</span>
+          <button class="mini-btn" onclick="openModal('todoModal')">＋ 新增待辦</button>
+        </div>
+        <div class="scroll-list" id="dbTodoList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：寵物設定 ==================== -->
+    <section class="page" id="page-pet">
+      <div class="row-between">
+        <div class="folder-tabs" id="petTabs"></div>
+        <button class="mini-btn" onclick="openModal('petModal')">＋ 新增毛孩</button>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:7px;">
+        <div class="row-between">
+          <div>
+            <div class="label-sm">體重 (kg)</div>
+            <input type="number" id="petWeightInput" step="0.1" style="width:82px;margin-top:3px;" onchange="recalcPetTargets()">
+          </div>
+          <div>
+            <div class="label-sm">每日食量目標 (kcal)</div>
+            <input type="number" id="petKcalInput" style="width:94px;margin-top:3px;" onchange="savePetSettings()">
+          </div>
+          <div>
+            <div class="label-sm">每日喝水目標 (ml)</div>
+            <input type="number" id="petWaterInput" style="width:90px;margin-top:3px;" onchange="savePetSettings()">
+          </div>
+        </div>
+
+        <div style="background:var(--card-sub);padding:6px 9px;border-radius:9px;">
+          <div class="row-between">
+            <span class="label-sm">今日飲水：<strong id="petWaterProgress" style="color:var(--text-dark);">0 / 185 ml</strong></span>
+            <div style="display:flex;gap:4px;">
+              <button class="mini-btn" onclick="addWater(20)">+20ml</button>
+              <button class="mini-btn" onclick="addWater(40)">+40ml</button>
+              <button class="mini-btn" onclick="resetTodayWater()">歸零</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主要吃飯群組・自由配比試算 -->
+      <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;">
+        <div class="row-between">
+          <span class="label-sm">主要吃飯群組・比例試算</span>
+          <span class="label-sm" id="ratioCalcSummary" style="color:#425B70;">目標 230 kcal</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);">
+          設定餐包克數後，系統會依目標大卡自動反推軟飼料建議克數：
+        </div>
+        <div class="scroll-list" id="petRatioPlannerList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部 4 分頁導覽 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-0" onclick="goTab(0)">今日餵食</button>
+    <button class="nav-btn" id="nav-1" onclick="goTab(1)">達標日曆</button>
+    <button class="nav-btn" id="nav-2" onclick="goTab(2)">設定資料庫</button>
+    <button class="nav-btn" id="nav-3" onclick="goTab(3)">寵物設定</button>
+  </nav>
+</div>
+
+<!-- 新增食物彈窗 -->
+<div class="modal-backdrop" id="foodModal" onclick="if(event.target===this) closeModal('foodModal')">
+  <div class="modal-box">
+    <div style="font-size:14px;font-weight:700;">新增食物至資料庫</div>
+    <select id="newFoodCategory">
+      <option value="餐包">餐包（主食組）</option>
+      <option value="飼料">飼料（主食組）</option>
+      <option value="罐頭">罐頭（其他副食）</option>
+      <option value="雞肉">雞肉（其他副食）</option>
+      <option value="點心">其他點心</option>
+    </select>
+    <input type="text" id="newFoodName" placeholder="食物名稱（例如：惜時雞肉番茄罐）">
+    <input type="number" id="newFoodKcal" step="0.001" placeholder="每 1 克大卡數（例如：0.80）">
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+      <input type="checkbox" id="newFoodIsStaple">
+      設為主要吃飯群組（最多 3 項顯示於首頁拉桿）
+    </label>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('foodModal')">取消</button>
+      <button class="btn-confirm" onclick="addFoodItem()">新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增待辦彈窗 -->
+<div class="modal-backdrop" id="todoModal" onclick="if(event.target===this) closeModal('todoModal')">
+  <div class="modal-box">
+    <div style="font-size:14px;font-weight:700;">新增每日保健／待辦事項</div>
+    <input type="text" id="newTodoTitle" placeholder="例如：小魚魚油 1 顆、潔牙水 1.5ml">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('todoModal')">取消</button>
+      <button class="btn-confirm" onclick="addTodoTemplate()">新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增寵物彈窗 -->
+<div class="modal-backdrop" id="petModal" onclick="if(event.target===this) closeModal('petModal')">
+  <div class="modal-box">
+    <div style="font-size:14px;font-weight:700;">新增寵物檔案</div>
+    <input type="text" id="newPetName" placeholder="寵物名字（例如：柔柔）">
+    <input type="number" id="newPetWeight" step="0.1" placeholder="體重 kg（例如：3.7）">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('petModal')">取消</button>
+      <button class="btn-confirm" onclick="createPet()">建立</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg">已儲存紀錄</div>
+
+<script>
+  const MORANDI_PALETTE = [
+    { name: '霧霾藍', hex: '#8DA4B8' },
+    { name: '鼠尾草綠', hex: '#9EB0A2' },
+    { name: '乾燥玫瑰', hex: '#C8A29E' },
+    { name: '燕麥奶茶', hex: '#C9B9A6' },
+    { name: '煙燻紫灰', hex: '#A89FB0' },
+    { name: '陶土暖橘', hex: '#CC9B83' },
+    { name: '豆沙粉灰', hex: '#BFA3A2' },
+    { name: '海鹽灰藍', hex: '#9BB0B5' },
+    { name: '橄欖苔綠', hex: '#A4AA8E' },
+    { name: '焦糖拿鐵', hex: '#B59B84' }
+  ];
+
+  // 前 3 項為主食拉桿（皇家綠、皇家黃、高齡軟飼料），其餘為「其他」滾輪
+  const DEFAULT_FOODS = [
+    { id: 'f_green', category: '餐包', name: '皇家 12+ 老犬餐包(綠)', kcalPerGram: 0.88, isStaple: true },
+    { id: 'f_yellow', category: '餐包', name: '皇家 貴賓餐包(黃)', kcalPerGram: 0.94, isStaple: true },
+    { id: 'f_zenith', category: '飼料', name: 'Zenith 高齡軟飼料', kcalPerGram: 2.515, isStaple: true },
+    { id: 'f_chicken', category: '雞肉', name: '水煮去皮雞腿肉', kcalPerGram: 1.45, isStaple: false },
+    { id: 'f_can', category: '罐頭', name: '惜時 雞肉番茄副食罐', kcalPerGram: 0.80, isStaple: false }
+  ];
+
+  const DEFAULT_TODOS = [
+    { id: 'td1', text: '小魚魚油（午晚各半顆）' },
+    { id: 'td2', text: 'CoQ10 粉末（午晚各半顆）' },
+    { id: 'td3', text: '汪喵牛磺酸粉（晚餐半匙）' },
+    { id: 'td4', text: '潔牙水 1.5ml 換新水' }
+  ];
+
+  let state = JSON.parse(localStorage.getItem('helloPetApp_v3')) || {
+    activePetId: 'lulu',
+    bowlName: '柔柔專屬碗',
+    bowlCap: 100,
+    bowlColor: '#8DA4B8',
+    foods: DEFAULT_FOODS,
+    todoTemplates: DEFAULT_TODOS,
+    pets: {
+      lulu: {
+        id: 'lulu',
+        name: '柔柔',
+        weight: 3.7,
+        targetKcal: 230,
+        targetWater: 185,
+        customGroupGrams: { f_green: 21, f_yellow: 21 },
+        waterLogs: {},
+        todoChecked: {}, // { '2026-12-03': { td1: true } }
+        dayMeta: {},     // { '2026-12-03': { mood: '🥰', note: '吃光光' } }
+        logs: []
+      }
+    }
+  };
+
+  let selectedMeal = '早餐';
+  let stapleDraftGrams = {}; // 首頁三條主食滑桿暫存克數
+  let calCursor = new Date();
+  let calSelectedDate = getTodayStr();
+  let audioCtx = null;
+
+  function saveState() {
+    localStorage.setItem('helloPetApp_v3', JSON.stringify(state));
+  }
+
+  function getPet() {
+    return state.pets[state.activePetId];
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getNowTimeStr() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  // 滑桿細微刻度音效（預設開啟，無右上角按鈕）
+  function playTick() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(640, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(290, audioCtx.currentTime + 0.03);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.035);
+    } catch (e) {}
+  }
+
+  function goTab(idx) {
+    const pages = ['page-home', 'page-calendar', 'page-db', 'page-pet'];
+    pages.forEach((id, i) => {
+      document.getElementById(id).classList.toggle('active', i === idx);
+      document.getElementById('nav-' + i).classList.toggle('active', i === idx);
+    });
+    refreshUI();
+  }
+
+  // === 首頁：餐別與三條主食滑桿 ===
+  function selectMeal(el) {
+    document.querySelectorAll('.meal-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedMeal = el.dataset.meal;
+    playTick();
+  }
+
+  function onStapleSlider(foodId, val) {
+    const num = Math.max(0, Number(val) || 0);
+    stapleDraftGrams[foodId] = num;
+    const numInput = document.getElementById('num_' + foodId);
+    if (numInput) numInput.value = num;
+    const kcalLabel = document.getElementById('kcal_' + foodId);
+    const food = state.foods.find(f => f.id === foodId);
+    if (kcalLabel && food) {
+      kcalLabel.textContent = `${Math.round(num * food.kcalPerGram)} kcal`;
+    }
+    playTick();
+    updatePreviewTotal();
+  }
+
+  function onStapleNumber(foodId, val) {
+    const num = Math.max(0, Number(val) || 0);
+    stapleDraftGrams[foodId] = num;
+    const slider = document.getElementById('rng_' + foodId);
+    if (slider) slider.value = Math.min(num, Number(slider.max));
+    const kcalLabel = document.getElementById('kcal_' + foodId);
+    const food = state.foods.find(f => f.id === foodId);
+    if (kcalLabel && food) {
+      kcalLabel.textContent = `${Math.round(num * food.kcalPerGram)} kcal`;
+    }
+    updatePreviewTotal();
+  }
+
+  function updatePreviewTotal() {
+    let totalAdd = 0;
+    const staples = state.foods.filter(f => f.isStaple).slice(0, 3);
+    staples.forEach(f => {
+      const g = Number(stapleDraftGrams[f.id]) || 0;
+      totalAdd += g * f.kcalPerGram;
+    });
+
+    const otherId = document.getElementById('otherFoodSelect')?.value;
+    const otherGrams = Number(document.getElementById('otherGramSelect')?.value) || 0;
+    const otherFood = state.foods.find(f => f.id === otherId);
+    if (otherFood && otherGrams > 0) {
+      totalAdd += otherGrams * otherFood.kcalPerGram;
+    }
+
+    const btn = document.getElementById('homeSaveBtn');
+    if (btn) {
+      btn.textContent = `儲存本餐紀錄（+${Math.round(totalAdd)} kcal）`;
+    }
+  }
+
+  // 一鍵儲存所有有拉動克數的主食與其他副食（自動記錄當下時間）
+  function saveAllSelectedFoods() {
+    const pet = getPet();
+    const nowTime = getNowTimeStr();
+    const todayStr = getTodayStr();
+    let addedCount = 0;
+
+    const staples = state.foods.filter(f => f.isStaple).slice(0, 3);
+    staples.forEach(f => {
+      const g = Number(stapleDraftGrams[f.id]) || 0;
+      if (g > 0) {
+        pet.logs.unshift({
+          id: 'log_' + Date.now() + '_' + f.id,
+          date: todayStr,
+          meal: selectedMeal,
+          foodName: f.name,
+          grams: g,
+          kcal: Math.round(g * f.kcalPerGram * 10) / 10,
+          time: nowTime
+        });
+        stapleDraftGrams[f.id] = 0;
+        addedCount++;
+      }
+    });
+
+    const otherId = document.getElementById('otherFoodSelect').value;
+    const otherGrams = Number(document.getElementById('otherGramSelect').value) || 0;
+    const otherFood = state.foods.find(f => f.id === otherId);
+    if (otherFood && otherGrams > 0) {
+      pet.logs.unshift({
+        id: 'log_' + Date.now() + '_other',
+        date: todayStr,
+        meal: selectedMeal,
+        foodName: otherFood.name,
+        grams: otherGrams,
+        kcal: Math.round(otherGrams * otherFood.kcalPerGram * 10) / 10,
+        time: nowTime
+      });
+      document.getElementById('otherGramSelect').value = '0';
+      addedCount++;
+    }
+
+    if (addedCount === 0) {
+      showToast('請先拉動主食克數或選擇其他副食克數');
+      return;
+    }
+
+    playTick();
+    saveState();
+    refreshUI();
+    showToast(`已於 ${nowTime} 儲存 ${selectedMeal}紀錄`);
+  }
+
+  function deleteLog(logId) {
+    const pet = getPet();
+    pet.logs = pet.logs.filter(l => l.id !== logId);
+    saveState();
+    refreshUI();
+  }
+
+  // === 每日待辦勾選 ===
+  function toggleTodoToday(todoId) {
+    const pet = getPet();
+    const today = getTodayStr();
+    if (!pet.todoChecked) pet.todoChecked = {};
+    if (!pet.todoChecked[today]) pet.todoChecked[today] = {};
+    pet.todoChecked[today][todoId] = !pet.todoChecked[today][todoId];
+    playTick();
+    saveState();
+    refreshUI();
+  }
+
+  // === 達標日曆（紅／黃／藍 ＋ 日期左上角 ＋ 心情與文字直接顯示在日曆格） ===
+  function changeMonth(delta) {
+    calCursor.setMonth(calCursor.getMonth() + delta);
+    renderCalendarPage();
+  }
+
+  function selectCalDay(dateStr) {
+    calSelectedDate = dateStr;
+    playTick();
+    renderCalendarPage();
+  }
+
+  function setDayMood(mood) {
+    const pet = getPet();
+    if (!pet.dayMeta) pet.dayMeta = {};
+    if (!pet.dayMeta[calSelectedDate]) pet.dayMeta[calSelectedDate] = { mood: '', note: '' };
+    pet.dayMeta[calSelectedDate].mood = mood;
+    playTick();
+    saveState();
+    renderCalendarPage();
+  }
+
+  function setDayNote(val) {
+    const pet = getPet();
+    if (!pet.dayMeta) pet.dayMeta = {};
+    if (!pet.dayMeta[calSelectedDate]) pet.dayMeta[calSelectedDate] = { mood: '', note: '' };
+    pet.dayMeta[calSelectedDate].note = val;
+    saveState();
+    // 局部更新該格文字，避免輸入法中斷
+    const noteEl = document.getElementById('cell_note_' + calSelectedDate);
+    if (noteEl) noteEl.textContent = val;
+  }
+
+  function renderCalendarPage() {
+    const pet = getPet();
+    const year = calCursor.getFullYear();
+    const month = calCursor.getMonth();
+    document.getElementById('calMonthTitle').textContent = `${year}年 ${month + 1}月`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < firstDay; i++) {
+      grid.insertAdjacentHTML('beforeend', `<div class="cal-cell empty"></div>`);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dayLogs = pet.logs.filter(l => l.date === dateStr);
+      const dayKcal = dayLogs.reduce((s, l) => s + l.kcal, 0);
+      const ratio = pet.targetKcal > 0 ? dayKcal / pet.targetKcal : 0;
+
+      let lvlCls = '';
+      if (dayKcal > 0) {
+        if (ratio >= 0.8) lvlCls = 'lvl-blue';        // 80% 以上達標：莫蘭迪藍
+        else if (ratio >= 0.5) lvlCls = 'lvl-yellow'; // 50%～79% 差一點：莫蘭迪黃
+        else lvlCls = 'lvl-red';                      // 未達一半：莫蘭迪紅
+      }
+
+      const meta = pet.dayMeta?.[dateStr] || { mood: '', note: '' };
+      const selCls = dateStr === calSelectedDate ? 'selected' : '';
+
+      const cell = document.createElement('div');
+      cell.className = `cal-cell ${lvlCls} ${selCls}`;
+      cell.innerHTML = `
+        <div class="cal-cell-top">
+          <span class="cal-date-num">${d}</span>
+          <span class="cal-mood-icon">${meta.mood || ''}</span>
+        </div>
+        <div class="cal-cell-note" id="cell_note_${dateStr}">${meta.note || ''}</div>
+      `;
+      cell.onclick = () => selectCalDay(dateStr);
+      grid.appendChild(cell);
+    }
+
+    // 更新下方選定日期詳情與編輯列
+    const selLogs = pet.logs.filter(l => l.date === calSelectedDate);
+    const selKcal = Math.round(selLogs.reduce((s, l) => s + l.kcal, 0));
+    const selMeta = pet.dayMeta?.[calSelectedDate] || { mood: '', note: '' };
+
+    document.getElementById('calSelectedLabel').textContent = `${pet.name}・${calSelectedDate}`;
+    document.getElementById('calSelectedKcal').textContent = `${selKcal} / ${pet.targetKcal} kcal`;
+
+    document.querySelectorAll('#moodPicker .mood-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mood === (selMeta.mood || ''));
+    });
+
+    const noteInput = document.getElementById('calNoteInput');
+    if (document.activeElement !== noteInput) {
+      noteInput.value = selMeta.note || '';
+    }
+
+    const listEl = document.getElementById('calDayLogs');
+    if (selLogs.length === 0) {
+      listEl.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:12px 0;">當日尚無進食紀錄</div>`;
+    } else {
+      listEl.innerHTML = selLogs.map(l => `
+        <div class="log-item">
+          <div><strong>【${l.meal}】</strong>${l.foodName} <strong>${l.grams}g</strong> <span style="color:var(--text-muted);">(${l.time})</span></div>
+          <div>
+            <strong>${Math.round(l.kcal)} kcal</strong>
+            <button class="del-btn" onclick="deleteLog('${l.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // === 設定資料庫操作 ===
+  function selectSwatch(hex) {
+    state.bowlColor = hex;
+    playTick();
+    saveState();
+    refreshUI();
+  }
+
+  function saveBowlSettings() {
+    state.bowlName = document.getElementById('setBowlName').value.trim() || '專屬碗';
+    state.bowlCap = Math.max(10, Number(document.getElementById('setBowlCap').value) || 100);
+    saveState();
+    refreshUI();
+  }
+
+  function toggleStapleFood(foodId) {
+    const f = state.foods.find(item => item.id === foodId);
+    if (!f) return;
+    if (!f.isStaple) {
+      const currentCount = state.foods.filter(item => item.isStaple).length;
+      if (currentCount >= 3) {
+        showToast('首頁主食拉桿最多設定 3 項，請先取消一項');
+        return;
+      }
+    }
+    f.isStaple = !f.isStaple;
+    playTick();
+    saveState();
+    refreshUI();
+  }
+
+  function addFoodItem() {
+    const category = document.getElementById('newFoodCategory').value;
+    const name = document.getElementById('newFoodName').value.trim();
+    const kcalPerGram = parseFloat(document.getElementById('newFoodKcal').value);
+    let isStaple = document.getElementById('newFoodIsStaple').checked;
+    if (!name || isNaN(kcalPerGram) || kcalPerGram <= 0) {
+      showToast('請填寫完整名稱與每克大卡');
+      return;
+    }
+    if (isStaple && state.foods.filter(f => f.isStaple).length >= 3) {
+      isStaple = false;
+      showToast('主食拉桿已滿 3 項，已加入「其他副食」');
+    }
+    state.foods.push({ id: 'f_' + Date.now(), category, name, kcalPerGram, isStaple });
+    document.getElementById('newFoodName').value = '';
+    document.getElementById('newFoodKcal').value = '';
+    closeModal('foodModal');
+    saveState();
+    refreshUI();
+  }
+
+  function deleteFoodItem(id) {
+    if (state.foods.length <= 1) return;
+    state.foods = state.foods.filter(f => f.id !== id);
+    saveState();
+    refreshUI();
+  }
+
+  function addTodoTemplate() {
+    const text = document.getElementById('newTodoTitle').value.trim();
+    if (!text) return;
+    state.todoTemplates.push({ id: 'td_' + Date.now(), text });
+    document.getElementById('newTodoTitle').value = '';
+    closeModal('todoModal');
+    saveState();
+    refreshUI();
+  }
+
+  function deleteTodoTemplate(id) {
+    state.todoTemplates = state.todoTemplates.filter(t => t.id !== id);
+    saveState();
+    refreshUI();
+  }
+
+  // === 寵物設定與配比計算 ===
+  function computeMainGroupPlan(pet) {
+    const staples = state.foods.filter(f => f.isStaple);
+    if (staples.length === 0) return { items: [], autoFood: null, autoGrams: 0, totalKcal: 0 };
+
+    let autoFood = [...staples].reverse().find(f => f.category === '飼料') || staples[staples.length - 1];
+    const fixedFoods = staples.filter(f => f.id !== autoFood.id);
+
+    let fixedKcal = 0;
+    const items = fixedFoods.map(f => {
+      const g = Math.max(0, Number(pet.customGroupGrams?.[f.id] ?? 0));
+      const kcal = g * f.kcalPerGram;
+      fixedKcal += kcal;
+      return { food: f, grams: g, kcal: Math.round(kcal) };
+    });
+
+    const remainForAuto = Math.max(0, pet.targetKcal - fixedKcal);
+    const autoGrams = Math.round(remainForAuto / autoFood.kcalPerGram);
+    const autoKcal = Math.round(autoGrams * autoFood.kcalPerGram);
+
+    return { items, autoFood, autoGrams, autoKcal, totalKcal: Math.round(fixedKcal + autoKcal) };
+  }
+
+  function updateCustomGroupGram(foodId, val) {
+    const pet = getPet();
+    if (!pet.customGroupGrams) pet.customGroupGrams = {};
+    pet.customGroupGrams[foodId] = Math.max(0, Number(val) || 0);
+    saveState();
+    refreshUI();
+  }
+
+  function switchPet(id) {
+    state.activePetId = id;
+    saveState();
+    refreshUI();
+  }
+
+  function createPet() {
+    const name = document.getElementById('newPetName').value.trim();
+    const weight = parseFloat(document.getElementById('newPetWeight').value) || 3.7;
+    if (!name) return;
+    const id = 'pet_' + Date.now();
+    state.pets[id] = {
+      id,
+      name,
+      weight,
+      targetKcal: Math.round(weight * 62),
+      targetWater: Math.round(weight * 50),
+      customGroupGrams: {},
+      waterLogs: {},
+      todoChecked: {},
+      dayMeta: {},
+      logs: []
+    };
+    state.activePetId = id;
+    document.getElementById('newPetName').value = '';
+    document.getElementById('newPetWeight').value = '';
+    closeModal('petModal');
+    saveState();
+    refreshUI();
+  }
+
+  function recalcPetTargets() {
+    const pet = getPet();
+    const w = parseFloat(document.getElementById('petWeightInput').value) || 3.7;
+    pet.weight = w;
+    pet.targetKcal = Math.round(w * 62);
+    pet.targetWater = Math.round(w * 50);
+    saveState();
+    refreshUI();
+  }
+
+  function savePetSettings() {
+    const pet = getPet();
+    pet.targetKcal = Math.max(50, Number(document.getElementById('petKcalInput').value) || 230);
+    pet.targetWater = Math.max(30, Number(document.getElementById('petWaterInput').value) || 185);
+    saveState();
+    refreshUI();
+  }
+
+  function addWater(ml) {
+    const pet = getPet();
+    const today = getTodayStr();
+    pet.waterLogs[today] = (pet.waterLogs[today] || 0) + ml;
+    playTick();
+    saveState();
+    refreshUI();
+  }
+
+  function resetTodayWater() {
+    const pet = getPet();
+    pet.waterLogs[getTodayStr()] = 0;
+    saveState();
+    refreshUI();
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // === 全畫面同步刷新 ===
+  function refreshUI() {
+    const pet = getPet();
+    const todayStr = getTodayStr();
+    const todayLogs = pet.logs.filter(l => l.date === todayStr);
+    const todayKcal = Math.round(todayLogs.reduce((s, l) => s + l.kcal, 0));
+    const todayGrams = Math.round(todayLogs.reduce((s, l) => s + l.grams, 0));
+    const todayWater = pet.waterLogs[todayStr] || 0;
+
+    document.documentElement.style.setProperty('--bowl-color', state.bowlColor);
+
+    // 頂部與摘要條
+    document.getElementById('activePetBadge').textContent = pet.name;
+    document.getElementById('topKcalPill').textContent = `${todayKcal} / ${pet.targetKcal} kcal`;
+    document.getElementById('homeBowlTitle').textContent = `${state.bowlName} (${state.bowlCap}g)`;
+    document.getElementById('homeWaterText').textContent = `喝水 ${todayWater} / ${pet.targetWater} ml`;
+
+    const pct = Math.min(100, Math.round((todayKcal / pet.targetKcal) * 100));
+    document.getElementById('homeProgressFill').style.width = `${pct}%`;
+
+    const remainKcal = Math.max(0, pet.targetKcal - todayKcal);
+    document.getElementById('homeRemainText').textContent = remainKcal === 0 ? '今日熱量已達標' : `還差 ${remainKcal} kcal`;
+
+    const plan = computeMainGroupPlan(pet);
+    if (remainKcal === 0) {
+      document.getElementById('nextMealAdvice').textContent = '已達標，睡前可給 5g 墊胃';
+    } else if (plan.autoFood) {
+      const remG = Math.max(1, Math.round(remainKcal / plan.autoFood.kcalPerGram));
+      document.getElementById('nextMealAdvice').textContent = `還需約 ${remG}g ${plan.autoFood.name}`;
+    } else {
+      document.getElementById('nextMealAdvice').textContent = `剩餘 ${remainKcal} kcal`;
+    }
+
+    // 渲染首頁三條主食直接滑桿
+    const staples = state.foods.filter(f => f.isStaple).slice(0, 3);
+    document.getElementById('stapleSlidersContainer').innerHTML = staples.map(f => {
+      const val = stapleDraftGrams[f.id] || 0;
+      const kcal = Math.round(val * f.kcalPerGram);
+      return `
+        <div class="staple-row">
+          <div class="row-between">
+            <span style="font-size:12px;font-weight:700;">${f.name}</span>
+            <span style="font-size:11px;color:var(--text-muted);" id="kcal_${f.id}">${kcal} kcal</span>
+          </div>
+          <div class="slider-line">
+            <input type="range" id="rng_${f.id}" min="0" max="${state.bowlCap}" value="${Math.min(val, state.bowlCap)}" oninput="onStapleSlider('${f.id}', this.value)">
+            <div class="gram-box">
+              <input type="number" id="num_${f.id}" min="0" max="500" value="${val}" oninput="onStapleNumber('${f.id}', this.value)">
+              <span style="font-size:10.5px;color:var(--text-muted);">g</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // 渲染「其他副食」滾輪選單（非主食或全部副食品）
+    const otherFoods = state.foods.filter(f => !f.isStaple);
+    const otherList = otherFoods.length > 0 ? otherFoods : state.foods;
+    const otherSel = document.getElementById('otherFoodSelect');
+    const prevOther = otherSel.value;
+    otherSel.innerHTML = otherList.map(f => `<option value="${f.id}">${f.name} (${f.kcalPerGram}kcal/g)</option>`).join('');
+    if (otherList.some(f => f.id === prevOther)) otherSel.value = prevOther;
+
+    const gramSel = document.getElementById('otherGramSelect');
+    if (gramSel.options.length === 0) {
+      let opts = `<option value="0">0 g</option>`;
+      for (let g = 5; g <= 150; g += 5) {
+        opts += `<option value="${g}">${g} g</option>`;
+      }
+      gramSel.innerHTML = opts;
+    }
+    updatePreviewTotal();
+
+    // 首頁左下：今日進食紀錄
+    document.getElementById('todayGramsBadge').textContent = `共 ${todayGrams}g`;
+    const homeLogEl = document.getElementById('homeTodayLogList');
+    if (todayLogs.length === 0) {
+      homeLogEl.innerHTML = `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:14px 0;">尚無紀錄</div>`;
+    } else {
+      homeLogEl.innerHTML = todayLogs.map(l => `
+        <div class="log-item">
+          <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <strong>${l.meal}</strong> ${l.foodName} <strong>${l.grams}g</strong>
+            <div style="font-size:10px;color:var(--text-muted);">${l.time}・${Math.round(l.kcal)} kcal</div>
+          </div>
+          <button class="del-btn" onclick="deleteLog('${l.id}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // 首頁右下：今日保健品待辦小格
+    const checkedMap = pet.todoChecked?.[todayStr] || {};
+    const doneCount = state.todoTemplates.filter(t => checkedMap[t.id]).length;
+    document.getElementById('todoDoneBadge').textContent = `${doneCount}/${state.todoTemplates.length}`;
+    document.getElementById('homeTodoList').innerHTML = state.todoTemplates.map(t => {
+      const isDone = !!checkedMap[t.id];
+      return `
+        <div class="todo-item ${isDone ? 'done' : ''}" onclick="toggleTodoToday('${t.id}')">
+          <div class="todo-box">${isDone ? '✓' : ''}</div>
+          <span style="flex:1;line-height:1.25;">${t.text}</span>
+        </div>
+      `;
+    }).join('');
+
+    // 設定資料庫分頁
+    document.getElementById('setBowlName').value = state.bowlName;
+    document.getElementById('setBowlCap').value = state.bowlCap;
+    const sw = MORANDI_PALETTE.find(c => c.hex === state.bowlColor) || MORANDI_PALETTE[0];
+    document.getElementById('selectedColorName').textContent = sw.name;
+    document.getElementById('morandiSwatches').innerHTML = MORANDI_PALETTE.map(c => `
+      <div class="swatch-item ${c.hex === state.bowlColor ? 'active' : ''}" onclick="selectSwatch('${c.hex}')">
+        <div class="swatch-circle" style="background:${c.hex};"></div>
+        <span class="swatch-label">${c.name}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('dbFoodList').innerHTML = state.foods.map(f => `
+      <div class="log-item" style="font-size:12px;">
+        <div>
+          <strong>${f.name}</strong>
+          <span style="font-size:10.5px;color:var(--text-muted);margin-left:4px;">${f.kcalPerGram} kcal/g</span>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <button class="main-group-btn ${f.isStaple ? 'active' : ''}" onclick="toggleStapleFood('${f.id}')">
+            ${f.isStaple ? '主食拉桿' : '其他副食'}
+          </button>
+          <button class="del-btn" onclick="deleteFoodItem('${f.id}')">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('dbTodoList').innerHTML = state.todoTemplates.map(t => `
+      <div class="log-item" style="font-size:12px;">
+        <span>${t.text}</span>
+        <button class="del-btn" onclick="deleteTodoTemplate('${t.id}')">✕</button>
+      </div>
+    `).join('');
+
+    // 寵物設定分頁
+    document.getElementById('petTabs').innerHTML = Object.values(state.pets).map(p => `
+      <div class="folder-tab ${p.id === pet.id ? 'active' : ''}" onclick="switchPet('${p.id}')">${p.name}</div>
+    `).join('');
+    document.getElementById('petWeightInput').value = pet.weight;
+    document.getElementById('petKcalInput').value = pet.targetKcal;
+    document.getElementById('petWaterInput').value = pet.targetWater;
+    document.getElementById('petWaterProgress').textContent = `${todayWater} / ${pet.targetWater} ml`;
+
+    const plannerEl = document.getElementById('petRatioPlannerList');
+    if (!plan.autoFood) {
+      plannerEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px 0;">請在設定資料庫設定「主食拉桿」食物</div>`;
+    } else {
+      document.getElementById('ratioCalcSummary').textContent = `合計 ${plan.totalKcal} / ${pet.targetKcal} kcal`;
+      let html = plan.items.map(it => `
+        <div class="ratio-editor-row">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;">${it.food.name}</div>
+            <div style="font-size:10.5px;color:var(--text-muted);">${it.food.kcalPerGram} kcal/g・約 ${it.kcal} kcal</div>
+          </div>
+          <div class="gram-box">
+            <input type="number" min="0" max="500" value="${it.grams}" oninput="updateCustomGroupGram('${it.food.id}', this.value)">
+            <span style="font-size:11px;color:var(--text-muted);">g</span>
+          </div>
+        </div>
+      `).join('');
+
+      html += `
+        <div class="ratio-editor-row" style="background:var(--morandi-blue-light);">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:#425B70;">${plan.autoFood.name}</div>
+            <div style="font-size:10.5px;color:#425B70;">依剩餘熱量自動補足（約 ${plan.autoKcal} kcal）</div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:#425B70;">建議 ${plan.autoGrams} g</span>
+        </div>
+      `;
+      plannerEl.innerHTML = html;
+    }
+
+    renderCalendarPage();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toastMsg');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  refreshUI();
+</script>
+</body>
+</html>
