@@ -30,6 +30,7 @@
     --morandi-green: #9EB0A2;
     --morandi-blue: #8DA4B8;
     --morandi-blue-light: #DCE5EC;
+    --morandi-water: #89AEB8;
     --bowl-color: #8DA4B8;
   }
 
@@ -55,8 +56,8 @@
     display: flex;
     flex-direction: column;
     background: var(--bg-cream);
-    padding: 10px 12px 8px;
-    gap: 8px;
+    padding: 9px 12px 7px;
+    gap: 7px;
   }
 
   .top-bar {
@@ -73,8 +74,8 @@
   }
 
   .app-avatar {
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
     border-radius: 7px;
     background: var(--morandi-blue-light);
     border: 1px solid var(--border-soft);
@@ -92,7 +93,7 @@
   }
 
   .app-name {
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 700;
   }
 
@@ -126,7 +127,7 @@
     height: 100%;
     flex-direction: column;
     justify-content: space-between;
-    gap: 7px;
+    gap: 6px;
   }
   .page.active {
     display: flex;
@@ -136,7 +137,7 @@
     background: var(--card-bg);
     border: 1px solid var(--border-soft);
     border-radius: 14px;
-    padding: 9px 11px;
+    padding: 8px 10px;
   }
 
   .row-between {
@@ -147,7 +148,7 @@
   }
 
   .label-sm {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--text-muted);
     font-weight: 600;
   }
@@ -157,8 +158,8 @@
     background: var(--card-sub);
     border: 1px solid var(--border-soft);
     border-radius: 8px;
-    padding: 6px 9px;
-    font-size: 12.5px;
+    padding: 5px 8px;
+    font-size: 12px;
     color: var(--text-dark);
     outline: none;
   }
@@ -180,7 +181,7 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     padding-right: 2px;
   }
   .scroll-list::-webkit-scrollbar { width: 2.5px; }
@@ -188,15 +189,15 @@
 
   /* ================= 分頁 1：今日餵食 ================= */
   .bowl-hero-card {
-    padding: 11px 13px;
+    padding: 9px 12px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
 
   .progress-track {
     width: 100%;
-    height: 12px;
+    height: 11px;
     background: var(--card-sub);
     border-radius: 99px;
     overflow: hidden;
@@ -245,10 +246,19 @@
   .staple-row {
     background: var(--card-sub);
     border-radius: 9px;
-    padding: 5px 8px;
+    padding: 4px 8px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
+  }
+
+  .water-slider-row {
+    background: #E7EFF2;
+    border-radius: 9px;
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .slider-line {
@@ -273,7 +283,7 @@
     padding: 1px 5px;
   }
   .gram-box input {
-    width: 38px;
+    width: 36px;
     border: none;
     background: transparent;
     padding: 1px;
@@ -287,7 +297,7 @@
     align-items: center;
     gap: 5px;
     background: var(--card-sub);
-    padding: 4px 8px;
+    padding: 3px 8px;
     border-radius: 9px;
   }
 
@@ -315,21 +325,21 @@
     background: var(--card-bg);
     border: 1px solid var(--border-soft);
     border-radius: 14px;
-    padding: 7px 9px;
+    padding: 6px 8px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     min-height: 0;
   }
 
   .meal-group-card {
     background: var(--card-sub);
-    padding: 6px 8px;
+    padding: 5px 7px;
     border-radius: 8px;
     font-size: 11px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
   }
   .meal-group-head {
     display: flex;
@@ -342,7 +352,7 @@
   .meal-group-items {
     font-size: 10.5px;
     color: var(--text-dark);
-    line-height: 1.35;
+    line-height: 1.3;
   }
 
   .todo-item {
@@ -851,20 +861,20 @@
     <section class="page active" id="page-home">
       <div class="card bowl-hero-card">
         <div class="row-between">
-          <span style="font-size:13.5px;font-weight:700;" id="homeBowlTitle">柔柔專屬碗 (100g)</span>
-          <span style="font-size:12px;color:var(--text-muted);font-weight:600;" id="homeWaterText">喝水 0 / 185 ml</span>
+          <span style="font-size:13px;font-weight:700;" id="homeBowlTitle">柔柔專屬碗 (100g)</span>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;" id="homeWaterText">喝水 0 / 185 ml</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="homeProgressFill" style="width:0%;"></div>
           <div class="min-marker" id="homeMinMarker" title="最低卡路里底線"></div>
         </div>
-        <div class="row-between" style="font-size:11px;color:var(--text-muted);">
+        <div class="row-between" style="font-size:10.5px;color:var(--text-muted);">
           <span id="homeMinHint">最低 187｜目標 200 kcal</span>
           <span id="nextMealAdvice" style="color:#425B70;font-weight:700;">建議軟飼料約 60g</span>
         </div>
       </div>
 
-      <div class="card" style="display:flex;flex-direction:column;gap:5px;">
+      <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:7px 10px;">
         <div class="meal-chips" id="mealChips">
           <div class="meal-chip active" data-meal="早餐" onclick="selectMeal(this)">早餐</div>
           <div class="meal-chip" data-meal="午餐" onclick="selectMeal(this)">午餐</div>
@@ -872,15 +882,34 @@
           <div class="meal-chip" data-meal="宵夜" onclick="selectMeal(this)">宵夜</div>
         </div>
 
-        <div id="stapleSlidersContainer" style="display:flex;flex-direction:column;gap:5px;"></div>
+        <!-- 三條主食滑桿（最高 40g） -->
+        <div id="stapleSlidersContainer" style="display:flex;flex-direction:column;gap:4px;"></div>
+
+        <!-- 喝水拖曳滑桿（最高 40ml） -->
+        <div class="water-slider-row">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span class="color-dot" style="background:var(--morandi-water);"></span>
+              <span style="font-size:11.5px;font-weight:700;color:#3E5B63;">喝水紀錄</span>
+            </div>
+            <span style="font-size:10.5px;color:#5D7B84;" id="waterDraftHint">本次 +0 ml</span>
+          </div>
+          <div class="slider-line">
+            <input type="range" id="waterSlider" style="accent-color:var(--morandi-water);" min="0" max="40" value="0" oninput="onWaterSlider(this.value)">
+            <div class="gram-box">
+              <input type="number" id="waterNumInput" min="0" max="500" value="0" oninput="onWaterNumber(this.value)">
+              <span style="font-size:10px;color:var(--text-muted);">ml</span>
+            </div>
+          </div>
+        </div>
 
         <div class="other-food-row">
           <span style="font-size:11px;font-weight:700;white-space:nowrap;">其他</span>
           <select id="otherFoodSelect" style="flex:1;min-width:0;padding:3px 5px;font-size:11.5px;" onchange="updatePreviewTotal()"></select>
-          <select id="otherGramSelect" style="width:64px;padding:3px 4px;font-size:11.5px;" onchange="updatePreviewTotal()"></select>
+          <select id="otherGramSelect" style="width:62px;padding:3px 4px;font-size:11.5px;" onchange="updatePreviewTotal()"></select>
         </div>
 
-        <button class="save-btn" id="homeSaveBtn" onclick="saveAllSelectedFoods()">儲存本餐紀錄（+0 kcal）</button>
+        <button class="save-btn" id="homeSaveBtn" onclick="saveAllSelectedFoods()">儲存紀錄（+0 kcal）</button>
       </div>
 
       <div class="bottom-split">
@@ -977,7 +1006,7 @@
 
       <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;">
         <div class="row-between">
-          <span style="font-size:12px;font-weight:700;" id="calSelectedLabel">2026-12-03</span>
+          <span style="font-size:12px;font-weight:700;" id="calSelectedLabel">2026-12-04</span>
           <span style="font-size:11.5px;font-weight:700;color:#425B70;" id="calSelectedKcal">0 / 200 kcal</span>
         </div>
 
@@ -997,9 +1026,8 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 4：設定資料庫（含本機資料備份與還原） ==================== -->
+    <!-- ==================== 分頁 4：設定資料庫 ==================== -->
     <section class="page" id="page-db">
-      <!-- 新增碗區塊 ＋ 右上角三個點（含資料備份／還原） -->
       <div class="card bowl-header-card">
         <div class="row-between">
           <span style="font-size:12.5px;font-weight:700;">新增碗與資料備份</span>
@@ -1019,7 +1047,6 @@
         <div class="bowl-chips-row" id="bowlChipsRow"></div>
       </div>
 
-      <!-- 食物資料庫（佔一半高度） -->
       <div class="card db-half-card">
         <div class="row-between">
           <span class="label-sm">食物資料庫（顏色與庫存補貨）</span>
@@ -1028,7 +1055,6 @@
         <div class="scroll-list" id="dbFoodList"></div>
       </div>
 
-      <!-- 每日待辦事項設定（佔一半高度） -->
       <div class="card db-half-card">
         <div class="row-between">
           <span class="label-sm">每日待辦設定（支援 1/2 分次勾選）</span>
@@ -1069,14 +1095,19 @@
           </div>
         </div>
 
-        <div style="background:var(--card-sub);padding:5px 8px;border-radius:8px;">
+        <!-- 飲水拉桿調整（0～40ml，取消 +20/+40 按鈕） -->
+        <div style="background:#E7EFF2;padding:6px 8px;border-radius:8px;display:flex;flex-direction:column;gap:4px;">
           <div class="row-between">
-            <span class="label-sm">飲水：<strong id="petWaterProgress" style="color:var(--text-dark);">0 / 185 ml</strong></span>
-            <div style="display:flex;gap:4px;">
-              <button class="mini-btn" onclick="addWater(20)">+20ml</button>
-              <button class="mini-btn" onclick="addWater(40)">+40ml</button>
-              <button class="mini-btn" onclick="resetTodayWater()">歸零</button>
+            <span class="label-sm" style="color:#3E5B63;">今日飲水：<strong id="petWaterProgress">0 / 185 ml</strong></span>
+            <button class="mini-btn" onclick="resetTodayWater()">歸零</button>
+          </div>
+          <div class="slider-line">
+            <input type="range" id="petWaterSlider" style="accent-color:var(--morandi-water);" min="0" max="40" value="0" oninput="onPetWaterSlider(this.value)">
+            <div class="gram-box">
+              <input type="number" id="petWaterNum" min="0" max="500" value="0" oninput="document.getElementById('petWaterSlider').value=Math.min(40,this.value)">
+              <span style="font-size:10px;color:var(--text-muted);">ml</span>
             </div>
+            <button class="mini-btn" style="background:var(--morandi-water);color:#fff;border:none;" onclick="commitPetWater()">加入</button>
           </div>
         </div>
       </div>
@@ -1213,6 +1244,9 @@
     { name: '焦糖拿鐵', hex: '#B59B84' }
   ];
 
+  // 滑桿最大值固定為 40（符合 40g 與 40ml 上限）
+  const SLIDER_MAX = 40;
+
   function getTodayStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1266,6 +1300,7 @@
 
   let selectedMeal = '早餐';
   let stapleDraftGrams = {};
+  let waterDraftMl = 0;
   let statsRange = 'day';
   let calCursor = new Date();
   let calSelectedDate = getTodayStr();
@@ -1278,7 +1313,6 @@
     localStorage.setItem('helloPetApp_v5', JSON.stringify(state));
   }
 
-  // === 匯出與匯入本機備份檔 ===
   function exportBackupFile() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1404,6 +1438,7 @@
     playTick();
   }
 
+  // 主食滑桿（最高 40g）
   function onStapleSlider(foodId, val) {
     const num = Math.max(0, Number(val) || 0);
     stapleDraftGrams[foodId] = num;
@@ -1420,10 +1455,28 @@
     const num = Math.max(0, Number(val) || 0);
     stapleDraftGrams[foodId] = num;
     const slider = document.getElementById('rng_' + foodId);
-    if (slider) slider.value = Math.min(num, Number(slider.max));
+    if (slider) slider.value = Math.min(num, SLIDER_MAX);
     const kcalLabel = document.getElementById('kcal_' + foodId);
     const food = state.foods.find(f => f.id === foodId);
     if (kcalLabel && food) kcalLabel.textContent = `${Math.round(num * food.kcalPerGram)} kcal`;
+    updatePreviewTotal();
+  }
+
+  // 首頁喝水滑桿（最高 40ml）
+  function onWaterSlider(val) {
+    const num = Math.max(0, Number(val) || 0);
+    waterDraftMl = num;
+    document.getElementById('waterNumInput').value = num;
+    document.getElementById('waterDraftHint').textContent = `本次 +${num} ml`;
+    playTick();
+    updatePreviewTotal();
+  }
+
+  function onWaterNumber(val) {
+    const num = Math.max(0, Number(val) || 0);
+    waterDraftMl = num;
+    document.getElementById('waterSlider').value = Math.min(num, SLIDER_MAX);
+    document.getElementById('waterDraftHint').textContent = `本次 +${num} ml`;
     updatePreviewTotal();
   }
 
@@ -1442,9 +1495,13 @@
     }
 
     const btn = document.getElementById('homeSaveBtn');
-    if (btn) btn.textContent = `儲存本餐紀錄（+${Math.round(totalAdd)} kcal）`;
+    if (btn) {
+      const wTxt = waterDraftMl > 0 ? `｜喝水 +${waterDraftMl}ml` : '';
+      btn.textContent = `儲存紀錄（+${Math.round(totalAdd)} kcal${wTxt}）`;
+    }
   }
 
+  // 一次儲存食物群組與喝水毫升數
   function saveAllSelectedFoods() {
     const pet = getPet();
     const nowTime = getNowTimeStr();
@@ -1478,29 +1535,49 @@
       document.getElementById('otherGramSelect').value = '0';
     }
 
-    if (items.length === 0) {
-      showToast('請先拉動主食克數或選擇其他副食');
+    const addedWater = Number(waterDraftMl) || 0;
+
+    if (items.length === 0 && addedWater <= 0) {
+      showToast('請先拉動食物克數或喝水毫升數');
       return;
     }
 
-    const totalGrams = items.reduce((s, it) => s + it.grams, 0);
-    const totalKcal = Math.round(items.reduce((s, it) => s + it.kcal, 0) * 10) / 10;
+    if (addedWater > 0) {
+      if (!pet.waterLogs) pet.waterLogs = {};
+      pet.waterLogs[todayStr] = (pet.waterLogs[todayStr] || 0) + addedWater;
+      waterDraftMl = 0;
+      document.getElementById('waterSlider').value = 0;
+      document.getElementById('waterNumInput').value = 0;
+      document.getElementById('waterDraftHint').textContent = '本次 +0 ml';
+    }
 
-    if (!pet.mealGroups) pet.mealGroups = [];
-    pet.mealGroups.unshift({
-      id: 'mg_' + Date.now(),
-      date: todayStr,
-      time: nowTime,
-      meal: selectedMeal,
-      items,
-      totalGrams,
-      totalKcal
-    });
+    if (items.length > 0) {
+      const totalGrams = items.reduce((s, it) => s + it.grams, 0);
+      const totalKcal = Math.round(items.reduce((s, it) => s + it.kcal, 0) * 10) / 10;
+
+      if (!pet.mealGroups) pet.mealGroups = [];
+      pet.mealGroups.unshift({
+        id: 'mg_' + Date.now(),
+        date: todayStr,
+        time: nowTime,
+        meal: selectedMeal,
+        items,
+        totalGrams,
+        totalKcal
+      });
+    }
 
     playTick();
     saveState();
     refreshUI();
-    showToast(`已合併儲存 ${selectedMeal}（共 ${totalGrams}g）`);
+
+    if (items.length > 0 && addedWater > 0) {
+      showToast(`已儲存 ${selectedMeal} 及喝水 +${addedWater}ml`);
+    } else if (addedWater > 0) {
+      showToast(`已記錄喝水 +${addedWater} ml`);
+    } else {
+      showToast(`已合併儲存 ${selectedMeal}`);
+    }
   }
 
   function deleteMealGroup(groupId) {
@@ -2239,13 +2316,24 @@
     showToast(`已刪除「${delName}」檔案`);
   }
 
-  function addWater(ml) {
+  // 寵物設定分頁飲水滑桿（最高 40ml）
+  function onPetWaterSlider(val) {
+    document.getElementById('petWaterNum').value = val;
+    playTick();
+  }
+
+  function commitPetWater() {
+    const ml = Math.max(0, Number(document.getElementById('petWaterNum').value) || 0);
+    if (ml <= 0) return;
     const pet = getPet();
     const today = getTodayStr();
     pet.waterLogs[today] = (pet.waterLogs[today] || 0) + ml;
+    document.getElementById('petWaterSlider').value = 0;
+    document.getElementById('petWaterNum').value = 0;
     playTick();
     saveState();
     refreshUI();
+    showToast(`喝水 +${ml} ml`);
   }
 
   function resetTodayWater() {
@@ -2291,6 +2379,7 @@
       document.getElementById('nextMealAdvice').textContent = `距最低線還需 ${remG}g ${plan.autoFood.name}`;
     }
 
+    // 首頁三條主食滑桿（上限鎖定為 40g）
     const staples = state.foods.filter(f => f.isStaple).slice(0, 3);
     document.getElementById('stapleSlidersContainer').innerHTML = staples.map(f => {
       const val = stapleDraftGrams[f.id] || 0;
@@ -2305,7 +2394,7 @@
             <span style="font-size:10.5px;color:var(--text-muted);" id="kcal_${f.id}">${kcal} kcal</span>
           </div>
           <div class="slider-line">
-            <input type="range" id="rng_${f.id}" style="accent-color:${f.color || '#8DA4B8'};" min="0" max="${bowl.cap}" value="${Math.min(val, bowl.cap)}" oninput="onStapleSlider('${f.id}', this.value)">
+            <input type="range" id="rng_${f.id}" style="accent-color:${f.color || '#8DA4B8'};" min="0" max="${SLIDER_MAX}" value="${Math.min(val, SLIDER_MAX)}" oninput="onStapleSlider('${f.id}', this.value)">
             <div class="gram-box">
               <input type="number" id="num_${f.id}" min="0" max="500" value="${val}" oninput="onStapleNumber('${f.id}', this.value)">
               <span style="font-size:10px;color:var(--text-muted);">g</span>
