@@ -56,8 +56,8 @@
     display: flex;
     flex-direction: column;
     background: var(--bg-cream);
-    padding: 9px 12px 7px;
-    gap: 7px;
+    padding: 8px 10px 7px;
+    gap: 6px;
   }
 
   .top-bar {
@@ -189,15 +189,15 @@
 
   /* ================= 分頁 1：今日餵食 ================= */
   .bowl-hero-card {
-    padding: 9px 12px;
+    padding: 8px 11px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
   }
 
   .progress-track {
     width: 100%;
-    height: 11px;
+    height: 10px;
     background: var(--card-sub);
     border-radius: 99px;
     overflow: hidden;
@@ -245,20 +245,20 @@
 
   .staple-row {
     background: var(--card-sub);
-    border-radius: 9px;
-    padding: 4px 8px;
+    border-radius: 8px;
+    padding: 3.5px 8px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1.5px;
   }
 
   .water-slider-row {
     background: #E7EFF2;
-    border-radius: 9px;
-    padding: 4px 8px;
+    border-radius: 8px;
+    padding: 3.5px 8px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1.5px;
   }
 
   .slider-line {
@@ -283,13 +283,13 @@
     padding: 1px 5px;
   }
   .gram-box input {
-    width: 36px;
+    width: 34px;
     border: none;
     background: transparent;
     padding: 1px;
     text-align: right;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .other-food-row {
@@ -298,17 +298,17 @@
     gap: 5px;
     background: var(--card-sub);
     padding: 3px 8px;
-    border-radius: 9px;
+    border-radius: 8px;
   }
 
   .save-btn {
     width: 100%;
-    padding: 7px;
+    padding: 6.5px;
     border: none;
     border-radius: 9px;
     background: var(--morandi-blue);
     color: #FFFFFF;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -318,7 +318,7 @@
     min-height: 0;
     display: grid;
     grid-template-columns: 1.25fr 0.95fr;
-    gap: 7px;
+    gap: 6px;
   }
 
   .sub-panel {
@@ -353,6 +353,16 @@
     font-size: 10.5px;
     color: var(--text-dark);
     line-height: 1.3;
+  }
+  .meal-group-note {
+    font-size: 10px;
+    color: #425B70;
+    background: var(--morandi-blue-light);
+    padding: 1.5px 6px;
+    border-radius: 5px;
+    margin-top: 1px;
+    display: inline-block;
+    align-self: flex-start;
   }
 
   .todo-item {
@@ -481,33 +491,52 @@
     flex-shrink: 0;
   }
 
-  /* ================= 分頁 3：達標日曆 ================= */
+  /* ================= 分頁 3：三星風格滿版加長日曆 ================= */
+  .full-cal-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 8px 6px 6px;
+  }
+
   .cal-weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     text-align: center;
     font-size: 11px;
     color: var(--text-muted);
-    margin: 4px 0 3px;
+    padding: 5px 0 4px;
+    border-bottom: 1px solid var(--border-soft);
+    flex-shrink: 0;
   }
 
-  .cal-grid {
+  /* 滿版等高延伸網格 */
+  .cal-full-grid {
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
+    grid-auto-rows: 1fr;
+    gap: 2px;
+    padding-top: 3px;
   }
 
   .cal-cell {
-    height: 50px;
     border-radius: 8px;
     background: var(--card-sub);
-    padding: 3px 4px;
+    padding: 3px 2px 2px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: space-between;
     cursor: pointer;
     border: 1.5px solid transparent;
     overflow: hidden;
+    min-width: 0;
   }
   .cal-cell.empty {
     background: transparent;
@@ -519,47 +548,103 @@
   .cal-cell.lvl-blue { background: var(--morandi-blue); color: #FFFFFF; }
   .cal-cell.selected { border-color: var(--text-dark); }
 
-  .cal-cell-top {
+  /* 頂部置中日期數字（今日以深色圓圈標示，仿三星日曆） */
+  .cal-date-num {
+    font-size: 11px;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    line-height: 1;
+    justify-content: center;
+    flex-shrink: 0;
   }
-  .cal-date-num {
-    font-size: 10.5px;
-    font-weight: 700;
+  .cal-cell.is-today .cal-date-num {
+    background: var(--text-dark);
+    color: var(--bg-cream);
   }
-  .cal-restock-tag {
-    font-size: 8px;
-    background: #4A4742;
+
+  /* 中間小字事件條（補貨小字 ＋ 備註小字） */
+  .cal-mid-events {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    padding: 1px 1px;
+    overflow: hidden;
+  }
+
+  .cal-pill-restock {
+    width: 100%;
+    font-size: 8.5px;
+    line-height: 1.2;
+    background: rgba(74, 71, 66, 0.85);
     color: #FAF8F4;
-    padding: 1px 3px;
     border-radius: 3px;
-    font-weight: 700;
-  }
-  .cal-cell-note {
-    font-size: 9px;
-    line-height: 1.15;
+    padding: 0.5px 2px;
+    text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .mood-picker {
-    display: flex;
-    gap: 4px;
+  .cal-pill-note {
+    width: 100%;
+    font-size: 8.5px;
+    line-height: 1.2;
+    background: rgba(255, 255, 255, 0.65);
+    color: #3D3A36;
+    border-radius: 3px;
+    padding: 0.5px 2px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .mood-btn {
+
+  /* 最底部置中專屬貼圖區（仿 Sanrio / 三星日曆底部貼圖） */
+  .cal-bottom-sticker {
+    height: 17px;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* 彈出式日曆詳情視窗內的貼圖選擇器 */
+  .sticker-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .sticker-btn {
     border: 1px solid var(--border-soft);
     background: var(--card-sub);
-    border-radius: 6px;
-    padding: 2px 6px;
-    font-size: 12px;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 14px;
     cursor: pointer;
   }
-  .mood-btn.active {
+  .sticker-btn.active {
     border-color: var(--text-dark);
     background: var(--morandi-blue-light);
+  }
+
+  .confirm-check-btn {
+    border: none;
+    background: var(--morandi-blue);
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
   }
 
   /* ================= 分頁 4：設定資料庫 ================= */
@@ -774,26 +859,27 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(74, 71, 66, 0.38);
+    background: rgba(74, 71, 66, 0.42);
     align-items: center;
     justify-content: center;
     z-index: 50;
-    padding: 16px;
+    padding: 14px;
   }
   .modal-backdrop.open { display: flex; }
 
   .modal-box {
     width: 100%;
-    max-width: 340px;
-    max-height: 85dvh;
+    max-width: 380px;
+    max-height: 86dvh;
     overflow-y: auto;
     background: var(--card-bg);
     border: 1px solid var(--border-soft);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
+    box-shadow: 0 12px 30px rgba(74, 71, 66, 0.2);
   }
 
   .modal-actions {
@@ -882,17 +968,15 @@
           <div class="meal-chip" data-meal="宵夜" onclick="selectMeal(this)">宵夜</div>
         </div>
 
-        <!-- 三條主食滑桿（最高 40g） -->
-        <div id="stapleSlidersContainer" style="display:flex;flex-direction:column;gap:4px;"></div>
+        <div id="stapleSlidersContainer" style="display:flex;flex-direction:column;gap:3.5px;"></div>
 
-        <!-- 喝水拖曳滑桿（最高 40ml） -->
         <div class="water-slider-row">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:5px;">
               <span class="color-dot" style="background:var(--morandi-water);"></span>
-              <span style="font-size:11.5px;font-weight:700;color:#3E5B63;">喝水紀錄</span>
+              <span style="font-size:11px;font-weight:700;color:#3E5B63;">喝水紀錄</span>
             </div>
-            <span style="font-size:10.5px;color:#5D7B84;" id="waterDraftHint">本次 +0 ml</span>
+            <span style="font-size:10px;color:#5D7B84;" id="waterDraftHint">本次 +0 ml</span>
           </div>
           <div class="slider-line">
             <input type="range" id="waterSlider" style="accent-color:var(--morandi-water);" min="0" max="40" value="0" oninput="onWaterSlider(this.value)">
@@ -903,11 +987,14 @@
           </div>
         </div>
 
+        <!-- 其他副食 ＋ 本餐描述小字 -->
         <div class="other-food-row">
           <span style="font-size:11px;font-weight:700;white-space:nowrap;">其他</span>
-          <select id="otherFoodSelect" style="flex:1;min-width:0;padding:3px 5px;font-size:11.5px;" onchange="updatePreviewTotal()"></select>
-          <select id="otherGramSelect" style="width:62px;padding:3px 4px;font-size:11.5px;" onchange="updatePreviewTotal()"></select>
+          <select id="otherFoodSelect" style="flex:1;min-width:0;padding:2.5px 5px;font-size:11px;" onchange="updatePreviewTotal()"></select>
+          <select id="otherGramSelect" style="width:58px;padding:2.5px 4px;font-size:11px;" onchange="updatePreviewTotal()"></select>
         </div>
+
+        <input type="text" id="mealMemoInput" placeholder="本餐描述小字（如：吃光光、拌魚油，會同步顯示在日曆）" style="padding:4px 8px;font-size:11.5px;">
 
         <button class="save-btn" id="homeSaveBtn" onclick="saveAllSelectedFoods()">儲存紀錄（+0 kcal）</button>
       </div>
@@ -986,43 +1073,22 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 3：達標日曆 ==================== -->
+    <!-- ==================== 分頁 3：三星風格滿版加長日曆 ==================== -->
     <section class="page" id="page-calendar">
-      <div class="card" style="padding:8px 10px;">
-        <div class="row-between">
-          <button class="mini-btn" onclick="changeMonth(-1)">上個月</button>
-          <span style="font-size:14px;font-weight:700;" id="calMonthTitle">2026年 12月</span>
-          <button class="mini-btn" onclick="changeMonth(1)">下個月</button>
+      <div class="full-cal-card">
+        <div class="row-between" style="padding:0 4px;">
+          <button class="mini-btn" onclick="changeMonth(-1)">◀ 上月</button>
+          <span style="font-size:15px;font-weight:700;" id="calMonthTitle">2026年 12月</span>
+          <button class="mini-btn" onclick="changeMonth(1)">下月 ▶</button>
         </div>
         <div class="cal-weekdays">
           <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
         </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="row-between" style="margin-top:5px;font-size:10px;color:var(--text-muted);">
+        <div class="cal-full-grid" id="calGrid"></div>
+        <div class="row-between" style="padding:4px 4px 0;font-size:10px;color:var(--text-muted);flex-shrink:0;">
           <span>紅:偏低｜黃:未及格｜綠:過最低｜藍:達目標</span>
-          <span>黑標＝補貨日</span>
+          <span>點日期彈出明細與貼圖</span>
         </div>
-      </div>
-
-      <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;">
-        <div class="row-between">
-          <span style="font-size:12px;font-weight:700;" id="calSelectedLabel">2026-12-04</span>
-          <span style="font-size:11.5px;font-weight:700;color:#425B70;" id="calSelectedKcal">0 / 200 kcal</span>
-        </div>
-
-        <div class="row-between">
-          <div class="mood-picker" id="moodPicker">
-            <button class="mood-btn" data-mood="" onclick="setDayMood('')">無</button>
-            <button class="mood-btn" data-mood="🥰" onclick="setDayMood('🥰')">🥰</button>
-            <button class="mood-btn" data-mood="😋" onclick="setDayMood('😋')">😋</button>
-            <button class="mood-btn" data-mood="🥱" onclick="setDayMood('🥱')">🥱</button>
-            <button class="mood-btn" data-mood="🤢" onclick="setDayMood('🤢')">🤢</button>
-          </div>
-          <input type="text" id="calNoteInput" placeholder="日曆小字（如：吃光光）" style="flex:1;min-width:0;padding:4px 7px;" oninput="setDayNote(this.value)">
-          <button class="mini-btn" onclick="toggleManualRestockDay()">補貨日</button>
-        </div>
-
-        <div class="scroll-list" id="calDayLogs"></div>
       </div>
     </section>
 
@@ -1095,7 +1161,6 @@
           </div>
         </div>
 
-        <!-- 飲水拉桿調整（0～40ml，取消 +20/+40 按鈕） -->
         <div style="background:#E7EFF2;padding:6px 8px;border-radius:8px;display:flex;flex-direction:column;gap:4px;">
           <div class="row-between">
             <span class="label-sm" style="color:#3E5B63;">今日飲水：<strong id="petWaterProgress">0 / 185 ml</strong></span>
@@ -1132,9 +1197,46 @@
   </nav>
 </div>
 
+<!-- ==================== 彈出視窗：日曆單日明細＋自訂貼圖＋確認打勾 ==================== -->
+<div class="modal-backdrop" id="dayDetailModal" onclick="if(event.target===this) closeModal('dayDetailModal')">
+  <div class="modal-box">
+    <div class="row-between">
+      <div>
+        <div style="font-size:15px;font-weight:700;" id="modalDayTitle">柔柔・2026-12-04</div>
+        <div style="font-size:11.5px;color:#425B70;font-weight:600;" id="modalDayKcalSub">當日熱量：0 / 200 kcal</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="mini-btn" id="modalRestockToggleBtn" onclick="toggleManualRestockDay()">標記補貨日</button>
+        <button class="mini-btn" onclick="closeModal('dayDetailModal')">✕</button>
+      </div>
+    </div>
+
+    <!-- 底部專屬小貼圖選擇 ＋ 自行新增任意 Emoji -->
+    <div style="background:var(--card-sub);padding:8px;border-radius:10px;display:flex;flex-direction:column;gap:6px;">
+      <div class="row-between">
+        <span class="label-sm">日曆底部小貼圖（點選套用）</span>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <input type="text" id="customStickerInput" maxlength="4" placeholder="貼上貼圖" style="width:68px;padding:3px 6px;font-size:12px;text-align:center;">
+          <button class="mini-btn" style="background:var(--morandi-blue);color:#fff;border:none;" onclick="addCustomSticker()">＋新增</button>
+        </div>
+      </div>
+      <div class="sticker-grid" id="modalStickerGrid"></div>
+    </div>
+
+    <!-- 當日小字輸入 ＋ 確認打勾鍵（✓） -->
+    <div style="display:flex;gap:6px;align-items:stretch;">
+      <input type="text" id="modalDayNoteInput" placeholder="輸入今日小字（如：吃光光）按右側 ✓ 確認" style="flex:1;">
+      <button class="confirm-check-btn" title="確認寫入日曆與明細" onclick="confirmDayNote()">✓</button>
+    </div>
+
+    <!-- 當日餐次明細（含各餐備註與確認後彈出的當日小字卡片） -->
+    <div class="scroll-list" id="modalDayLogsList" style="min-height:130px;max-height:42dvh;"></div>
+  </div>
+</div>
+
 <!-- 彈出視窗：新增碗 / 編輯碗顏色與容量 -->
 <div class="modal-backdrop" id="bowlModal" onclick="if(event.target===this) closeModal('bowlModal')">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:340px;">
     <div style="font-size:14px;font-weight:700;" id="bowlModalTitle">新增碗</div>
     <div class="label-sm">碗名稱</div>
     <input type="text" id="modalBowlName" placeholder="例如：柔柔專屬碗">
@@ -1154,7 +1256,7 @@
 
 <!-- 彈出視窗：新增食物 -->
 <div class="modal-backdrop" id="foodModal" onclick="if(event.target===this) closeModal('foodModal')">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:340px;">
     <div style="font-size:14px;font-weight:700;">新增食物至資料庫</div>
     <select id="newFoodCategory">
       <option value="餐包">餐包（主食組）</option>
@@ -1180,7 +1282,7 @@
 
 <!-- 彈出視窗：庫存補貨設定 -->
 <div class="modal-backdrop" id="stockModal" onclick="if(event.target===this) closeModal('stockModal')">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:340px;">
     <div style="font-size:14px;font-weight:700;" id="stockModalTitle">設定庫存與補貨預測</div>
     <div class="label-sm">進貨起始日期</div>
     <input type="date" id="stockStartDate">
@@ -1199,7 +1301,7 @@
 
 <!-- 彈出視窗：新增每日待辦 -->
 <div class="modal-backdrop" id="todoModal" onclick="if(event.target===this) closeModal('todoModal')">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:340px;">
     <div style="font-size:14px;font-weight:700;">新增每日保健／待辦事項</div>
     <input type="text" id="newTodoTitle" placeholder="例如：小魚魚油（午晚各半顆）">
     <div class="label-sm">每日完成次數（選 2 次即支援 1/2 → 1 顆）</div>
@@ -1217,7 +1319,7 @@
 
 <!-- 彈出視窗：新增寵物 -->
 <div class="modal-backdrop" id="petModal" onclick="if(event.target===this) closeModal('petModal')">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:340px;">
     <div style="font-size:14px;font-weight:700;">新增寵物檔案</div>
     <input type="text" id="newPetName" placeholder="寵物名字（例如：柔柔）">
     <input type="number" id="newPetWeight" step="0.1" placeholder="體重 kg（例如：3.7）">
@@ -1244,7 +1346,6 @@
     { name: '焦糖拿鐵', hex: '#B59B84' }
   ];
 
-  // 滑桿最大值固定為 40（符合 40g 與 40ml 上限）
   const SLIDER_MAX = 40;
 
   function getTodayStr() {
@@ -1272,12 +1373,15 @@
     { id: 'td4', text: '潔牙水 1.5ml 換新水', totalSteps: 1 }
   ];
 
+  const DEFAULT_STICKERS = ['🐶', '🍖', '🥰', '😋', '💊', '💤', '💩', '🩺'];
+
   let state = JSON.parse(localStorage.getItem('helloPetApp_v5')) || {
     activePetId: 'rourou',
     activeBowlId: 'b_rourou',
     bowls: [
       { id: 'b_rourou', name: '柔柔專屬碗', cap: 100, color: '#8DA4B8' }
     ],
+    stickers: DEFAULT_STICKERS,
     foods: DEFAULT_FOODS,
     todoTemplates: DEFAULT_TODOS,
     pets: {
@@ -1297,6 +1401,10 @@
       }
     }
   };
+
+  if (!state.stickers || state.stickers.length === 0) {
+    state.stickers = DEFAULT_STICKERS;
+  }
 
   let selectedMeal = '早餐';
   let stapleDraftGrams = {};
@@ -1333,6 +1441,7 @@
         const parsed = JSON.parse(ev.target.result);
         if (parsed && parsed.pets && parsed.foods) {
           state = parsed;
+          if (!state.stickers) state.stickers = DEFAULT_STICKERS;
           saveState();
           refreshUI();
           showToast('資料還原成功！');
@@ -1438,7 +1547,6 @@
     playTick();
   }
 
-  // 主食滑桿（最高 40g）
   function onStapleSlider(foodId, val) {
     const num = Math.max(0, Number(val) || 0);
     stapleDraftGrams[foodId] = num;
@@ -1462,7 +1570,6 @@
     updatePreviewTotal();
   }
 
-  // 首頁喝水滑桿（最高 40ml）
   function onWaterSlider(val) {
     const num = Math.max(0, Number(val) || 0);
     waterDraftMl = num;
@@ -1501,7 +1608,7 @@
     }
   }
 
-  // 一次儲存食物群組與喝水毫升數
+  // 儲存紀錄（同時帶入本餐描述小字並同步至日曆）
   function saveAllSelectedFoods() {
     const pet = getPet();
     const nowTime = getNowTimeStr();
@@ -1536,6 +1643,7 @@
     }
 
     const addedWater = Number(waterDraftMl) || 0;
+    const memoText = document.getElementById('mealMemoInput').value.trim();
 
     if (items.length === 0 && addedWater <= 0) {
       showToast('請先拉動食物克數或喝水毫升數');
@@ -1561,10 +1669,12 @@
         date: todayStr,
         time: nowTime,
         meal: selectedMeal,
+        memo: memoText,
         items,
         totalGrams,
         totalKcal
       });
+      document.getElementById('mealMemoInput').value = '';
     }
 
     playTick();
@@ -1576,7 +1686,7 @@
     } else if (addedWater > 0) {
       showToast(`已記錄喝水 +${addedWater} ml`);
     } else {
-      showToast(`已合併儲存 ${selectedMeal}`);
+      showToast(`已儲存 ${selectedMeal}紀錄`);
     }
   }
 
@@ -1901,35 +2011,55 @@
     });
   }
 
+  // === 三星風格滿版日曆 ＋ 彈出式明細視窗 ===
   function changeMonth(delta) {
     calCursor.setMonth(calCursor.getMonth() + delta);
     renderCalendarPage();
   }
 
-  function selectCalDay(dateStr) {
+  function openDayDetailModal(dateStr) {
     calSelectedDate = dateStr;
     playTick();
     renderCalendarPage();
+    renderDayDetailModal();
+    openModal('dayDetailModal');
   }
 
-  function setDayMood(mood) {
+  function setDaySticker(sticker) {
     const pet = getPet();
     if (!pet.dayMeta) pet.dayMeta = {};
     if (!pet.dayMeta[calSelectedDate]) pet.dayMeta[calSelectedDate] = { mood: '', note: '' };
-    pet.dayMeta[calSelectedDate].mood = mood;
+    pet.dayMeta[calSelectedDate].mood = sticker;
     playTick();
     saveState();
     renderCalendarPage();
+    renderDayDetailModal();
   }
 
-  function setDayNote(val) {
+  function addCustomSticker() {
+    const input = document.getElementById('customStickerInput');
+    const val = input.value.trim();
+    if (!val) return;
+    if (!state.stickers.includes(val)) {
+      state.stickers.push(val);
+    }
+    input.value = '';
+    setDaySticker(val);
+    showToast(`已新增並套用貼圖 ${val}`);
+  }
+
+  // 按下確認打勾（✓）寫入當日小字並同步日曆與彈出明細
+  function confirmDayNote() {
     const pet = getPet();
+    const val = document.getElementById('modalDayNoteInput').value.trim();
     if (!pet.dayMeta) pet.dayMeta = {};
     if (!pet.dayMeta[calSelectedDate]) pet.dayMeta[calSelectedDate] = { mood: '', note: '' };
     pet.dayMeta[calSelectedDate].note = val;
+    playTick();
     saveState();
-    const noteEl = document.getElementById('cell_note_' + calSelectedDate);
-    if (noteEl) noteEl.textContent = val;
+    renderCalendarPage();
+    renderDayDetailModal();
+    showToast('已更新日曆小字');
   }
 
   function toggleManualRestockDay() {
@@ -1939,6 +2069,76 @@
     playTick();
     saveState();
     renderCalendarPage();
+    renderDayDetailModal();
+  }
+
+  function renderDayDetailModal() {
+    const pet = getPet();
+    const targetKcal = Number(pet.targetKcal) || 200;
+    const selGroups = (pet.mealGroups || []).filter(g => g.date === calSelectedDate);
+    const selKcal = Math.round(selGroups.reduce((s, g) => s + g.totalKcal, 0));
+    const selMeta = pet.dayMeta?.[calSelectedDate] || { mood: '', note: '' };
+
+    document.getElementById('modalDayTitle').textContent = `${pet.name}・${calSelectedDate}`;
+    document.getElementById('modalDayKcalSub').textContent = `當日總熱量：${selKcal} / ${targetKcal} kcal`;
+
+    // 貼圖選擇網格
+    const curSticker = selMeta.mood || '';
+    let stickerHtml = `<button class="sticker-btn ${curSticker === '' ? 'active' : ''}" onclick="setDaySticker('')">無</button>`;
+    stickerHtml += state.stickers.map(st => `
+      <button class="sticker-btn ${curSticker === st ? 'active' : ''}" onclick="setDaySticker('${st}')">${st}</button>
+    `).join('');
+    document.getElementById('modalStickerGrid').innerHTML = stickerHtml;
+
+    // 輸入框同步
+    document.getElementById('modalDayNoteInput').value = selMeta.note || '';
+
+    // 補貨提醒
+    const autoRestockItems = [];
+    state.foods.forEach(f => {
+      const info = calcFoodRestockInfo(f, pet);
+      if (info.restockDateStr === calSelectedDate) autoRestockItems.push(f.name);
+    });
+
+    const listEl = document.getElementById('modalDayLogsList');
+    let html = '';
+
+    // 若有按「✓」儲存的當日小字，在明細最上方彈出一張小字卡
+    if (selMeta.note) {
+      html += `
+        <div class="meal-group-card" style="background:#FFF9EB;border:1px solid var(--morandi-yellow);">
+          <div class="meal-group-head">
+            <span>今日小記 ${curSticker}</span>
+            <button class="del-btn" onclick="document.getElementById('modalDayNoteInput').value='';confirmDayNote();">✕</button>
+          </div>
+          <div class="meal-group-items">${selMeta.note}</div>
+        </div>
+      `;
+    }
+
+    if (autoRestockItems.length > 0 || pet.manualRestockDates?.[calSelectedDate]) {
+      const rNames = autoRestockItems.length > 0 ? autoRestockItems.join('、') : '手動標記補貨';
+      html += `<div class="meal-group-card" style="background:var(--morandi-blue-light);color:#425B70;"><strong>補貨提醒：${rNames}</strong></div>`;
+    }
+
+    if (selGroups.length === 0 && !html) {
+      html = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:18px 0;">當日尚無進食紀錄</div>`;
+    } else {
+      html += selGroups.map(g => `
+        <div class="meal-group-card">
+          <div class="meal-group-head">
+            <span>【${g.meal}】${g.time}・共 ${g.totalGrams}g</span>
+            <div>
+              <span>${Math.round(g.totalKcal)} kcal</span>
+              <button class="del-btn" onclick="deleteMealGroup('${g.id}');renderDayDetailModal();">✕</button>
+            </div>
+          </div>
+          <div class="meal-group-items">${g.items.map(it => `${it.foodName} ${it.grams}g`).join(' ＋ ')}</div>
+          ${g.memo ? `<div class="meal-group-note">${g.memo}</div>` : ''}
+        </div>
+      `).join('');
+    }
+    listEl.innerHTML = html;
   }
 
   function renderCalendarPage() {
@@ -1947,6 +2147,7 @@
     const targetKcal = Number(pet.targetKcal) || 200;
     const year = calCursor.getFullYear();
     const month = calCursor.getMonth();
+    const todayStr = getTodayStr();
     document.getElementById('calMonthTitle').textContent = `${year}年 ${month + 1}月`;
 
     const autoRestockMap = {};
@@ -1980,58 +2181,31 @@
 
       const meta = pet.dayMeta?.[dateStr] || { mood: '', note: '' };
       const isRestock = !!autoRestockMap[dateStr] || !!pet.manualRestockDates?.[dateStr];
-      const selCls = dateStr === calSelectedDate ? 'selected' : '';
+      const todayCls = dateStr === todayStr ? 'is-today' : '';
+
+      // 收集當天各餐寫的小字或當日總小字
+      const mealMemos = dayGroups.map(g => g.memo).filter(Boolean);
+      const displayNote = meta.note || mealMemos[0] || '';
+
+      let midHtml = '';
+      if (isRestock) {
+        const rName = autoRestockMap[dateStr] ? autoRestockMap[dateStr][0] : '補貨';
+        midHtml += `<div class="cal-pill-restock">補:${rName}</div>`;
+      }
+      if (displayNote) {
+        midHtml += `<div class="cal-pill-note">${displayNote}</div>`;
+      }
 
       const cell = document.createElement('div');
-      cell.className = `cal-cell ${lvlCls} ${selCls}`;
+      cell.className = `cal-cell ${lvlCls} ${todayCls}`;
       cell.innerHTML = `
-        <div class="cal-cell-top">
-          <span class="cal-date-num">${d}</span>
-          ${isRestock ? '<span class="cal-restock-tag">補貨</span>' : `<span>${meta.mood || ''}</span>`}
-        </div>
-        <div class="cal-cell-note" id="cell_note_${dateStr}">${meta.note || (autoRestockMap[dateStr] ? '補:' + autoRestockMap[dateStr][0] : '')}</div>
+        <div class="cal-date-num">${d}</div>
+        <div class="cal-mid-events">${midHtml}</div>
+        <div class="cal-bottom-sticker">${meta.mood || ''}</div>
       `;
-      cell.onclick = () => selectCalDay(dateStr);
+      cell.onclick = () => openDayDetailModal(dateStr);
       grid.appendChild(cell);
     }
-
-    const selGroups = (pet.mealGroups || []).filter(g => g.date === calSelectedDate);
-    const selKcal = Math.round(selGroups.reduce((s, g) => s + g.totalKcal, 0));
-    const selMeta = pet.dayMeta?.[calSelectedDate] || { mood: '', note: '' };
-
-    document.getElementById('calSelectedLabel').textContent = `${pet.name}・${calSelectedDate}`;
-    document.getElementById('calSelectedKcal').textContent = `${selKcal} / ${targetKcal} kcal`;
-
-    document.querySelectorAll('#moodPicker .mood-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mood === (selMeta.mood || ''));
-    });
-
-    const noteInput = document.getElementById('calNoteInput');
-    if (document.activeElement !== noteInput) noteInput.value = selMeta.note || '';
-
-    const restockItems = autoRestockMap[calSelectedDate] || [];
-    const listEl = document.getElementById('calDayLogs');
-    let html = '';
-    if (restockItems.length > 0) {
-      html += `<div class="meal-group-card" style="background:var(--morandi-blue-light);color:#425B70;"><strong>補貨提醒：${restockItems.join('、')}（提前7日）</strong></div>`;
-    }
-    if (selGroups.length === 0 && restockItems.length === 0) {
-      html = `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:12px 0;">當日尚無進食紀錄</div>`;
-    } else {
-      html += selGroups.map(g => `
-        <div class="meal-group-card">
-          <div class="meal-group-head">
-            <span>【${g.meal}】${g.time}・共 ${g.totalGrams}g</span>
-            <div>
-              <span>${Math.round(g.totalKcal)} kcal</span>
-              <button class="del-btn" onclick="deleteMealGroup('${g.id}')">✕</button>
-            </div>
-          </div>
-          <div class="meal-group-items">${g.items.map(it => `${it.foodName} ${it.grams}g`).join(' ＋ ')}</div>
-        </div>
-      `).join('');
-    }
-    listEl.innerHTML = html;
   }
 
   function toggleBowlMenu(e) {
@@ -2316,7 +2490,6 @@
     showToast(`已刪除「${delName}」檔案`);
   }
 
-  // 寵物設定分頁飲水滑桿（最高 40ml）
   function onPetWaterSlider(val) {
     document.getElementById('petWaterNum').value = val;
     playTick();
@@ -2379,7 +2552,6 @@
       document.getElementById('nextMealAdvice').textContent = `距最低線還需 ${remG}g ${plan.autoFood.name}`;
     }
 
-    // 首頁三條主食滑桿（上限鎖定為 40g）
     const staples = state.foods.filter(f => f.isStaple).slice(0, 3);
     document.getElementById('stapleSlidersContainer').innerHTML = staples.map(f => {
       const val = stapleDraftGrams[f.id] || 0;
@@ -2389,9 +2561,9 @@
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:5px;">
               <span class="color-dot" style="background:${f.color || '#8DA4B8'};"></span>
-              <span style="font-size:11.5px;font-weight:700;">${f.name}</span>
+              <span style="font-size:11px;font-weight:700;">${f.name}</span>
             </div>
-            <span style="font-size:10.5px;color:var(--text-muted);" id="kcal_${f.id}">${kcal} kcal</span>
+            <span style="font-size:10px;color:var(--text-muted);" id="kcal_${f.id}">${kcal} kcal</span>
           </div>
           <div class="slider-line">
             <input type="range" id="rng_${f.id}" style="accent-color:${f.color || '#8DA4B8'};" min="0" max="${SLIDER_MAX}" value="${Math.min(val, SLIDER_MAX)}" oninput="onStapleSlider('${f.id}', this.value)">
@@ -2419,6 +2591,7 @@
     }
     updatePreviewTotal();
 
+    // 首頁左下：整餐合併群組紀錄（含各餐備註小字）
     document.getElementById('todayGramsBadge').textContent = `共 ${todayGrams}g`;
     const homeLogEl = document.getElementById('homeTodayLogList');
     homeLogEl.innerHTML = todayGroups.length === 0
@@ -2433,6 +2606,7 @@
             </div>
           </div>
           <div class="meal-group-items">${g.items.map(it => `${it.foodName} ${it.grams}g`).join(' ＋ ')}</div>
+          ${g.memo ? `<div class="meal-group-note">${g.memo}</div>` : ''}
         </div>
       `).join('');
 
