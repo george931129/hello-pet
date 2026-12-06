@@ -514,7 +514,6 @@
     flex-shrink: 0;
   }
 
-  /* 滿版等高延伸網格 */
   .cal-full-grid {
     flex: 1;
     min-height: 0;
@@ -548,7 +547,6 @@
   .cal-cell.lvl-blue { background: var(--morandi-blue); color: #FFFFFF; }
   .cal-cell.selected { border-color: var(--text-dark); }
 
-  /* 頂部置中日期數字（今日以深色圓圈標示，仿三星日曆） */
   .cal-date-num {
     font-size: 11px;
     font-weight: 700;
@@ -565,7 +563,6 @@
     color: var(--bg-cream);
   }
 
-  /* 中間小字事件條（補貨小字 ＋ 備註小字） */
   .cal-mid-events {
     width: 100%;
     flex: 1;
@@ -605,7 +602,6 @@
     text-overflow: ellipsis;
   }
 
-  /* 最底部置中專屬貼圖區（仿 Sanrio / 三星日曆底部貼圖） */
   .cal-bottom-sticker {
     height: 17px;
     font-size: 13px;
@@ -616,7 +612,6 @@
     flex-shrink: 0;
   }
 
-  /* 彈出式日曆詳情視窗內的貼圖選擇器 */
   .sticker-grid {
     display: flex;
     flex-wrap: wrap;
@@ -962,7 +957,7 @@
 
       <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:7px 10px;">
         <div class="meal-chips" id="mealChips">
-          <div class="meal-chip active" data-meal="早餐" onclick="selectMeal(this)">早餐</div>
+          <div class="meal-chip" data-meal="早餐" onclick="selectMeal(this)">早餐</div>
           <div class="meal-chip" data-meal="午餐" onclick="selectMeal(this)">午餐</div>
           <div class="meal-chip" data-meal="晚餐" onclick="selectMeal(this)">晚餐</div>
           <div class="meal-chip" data-meal="宵夜" onclick="selectMeal(this)">宵夜</div>
@@ -987,7 +982,6 @@
           </div>
         </div>
 
-        <!-- 其他副食 ＋ 本餐描述小字 -->
         <div class="other-food-row">
           <span style="font-size:11px;font-weight:700;white-space:nowrap;">其他</span>
           <select id="otherFoodSelect" style="flex:1;min-width:0;padding:2.5px 5px;font-size:11px;" onchange="updatePreviewTotal()"></select>
@@ -1202,7 +1196,7 @@
   <div class="modal-box">
     <div class="row-between">
       <div>
-        <div style="font-size:15px;font-weight:700;" id="modalDayTitle">柔柔・2026-12-04</div>
+        <div style="font-size:15px;font-weight:700;" id="modalDayTitle">柔柔・2026-12-06</div>
         <div style="font-size:11.5px;color:#425B70;font-weight:600;" id="modalDayKcalSub">當日熱量：0 / 200 kcal</div>
       </div>
       <div style="display:flex;gap:5px;">
@@ -1211,7 +1205,6 @@
       </div>
     </div>
 
-    <!-- 底部專屬小貼圖選擇 ＋ 自行新增任意 Emoji -->
     <div style="background:var(--card-sub);padding:8px;border-radius:10px;display:flex;flex-direction:column;gap:6px;">
       <div class="row-between">
         <span class="label-sm">日曆底部小貼圖（點選套用）</span>
@@ -1223,13 +1216,11 @@
       <div class="sticker-grid" id="modalStickerGrid"></div>
     </div>
 
-    <!-- 當日小字輸入 ＋ 確認打勾鍵（✓） -->
     <div style="display:flex;gap:6px;align-items:stretch;">
       <input type="text" id="modalDayNoteInput" placeholder="輸入今日小字（如：吃光光）按右側 ✓ 確認" style="flex:1;">
       <button class="confirm-check-btn" title="確認寫入日曆與明細" onclick="confirmDayNote()">✓</button>
     </div>
 
-    <!-- 當日餐次明細（含各餐備註與確認後彈出的當日小字卡片） -->
     <div class="scroll-list" id="modalDayLogsList" style="min-height:130px;max-height:42dvh;"></div>
   </div>
 </div>
@@ -1358,6 +1349,16 @@
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
+  // 依目前時間自動判斷餐別：
+  // 05:00~10:59 早餐 | 11:00~15:59 午餐 | 16:00~21:59 晚餐 | 22:00~04:59 宵夜
+  function getAutoMealByTime() {
+    const hr = new Date().getHours();
+    if (hr >= 5 && hr < 11) return '早餐';
+    if (hr >= 11 && hr < 16) return '午餐';
+    if (hr >= 16 && hr < 22) return '晚餐';
+    return '宵夜';
+  }
+
   const DEFAULT_FOODS = [
     { id: 'f_green', category: '餐包', name: '皇家 12+ 老犬餐包(綠)', kcalPerGram: 0.88, isStaple: true, color: '#9EB0A2', stockStart: getTodayStr(), packs: 12, packGrams: 85, dailyUse: 21 },
     { id: 'f_yellow', category: '餐包', name: '皇家 貴賓餐包(黃)', kcalPerGram: 0.94, isStaple: true, color: '#DFC38C', stockStart: getTodayStr(), packs: 12, packGrams: 85, dailyUse: 21 },
@@ -1406,7 +1407,8 @@
     state.stickers = DEFAULT_STICKERS;
   }
 
-  let selectedMeal = '早餐';
+  let selectedMeal = getAutoMealByTime();
+  let userManualMealOverride = false;
   let stapleDraftGrams = {};
   let waterDraftMl = 0;
   let statsRange = 'day';
@@ -1416,6 +1418,12 @@
   let bowlModalMode = 'new';
   let modalDraftBowlColor = '#8DA4B8';
   let audioCtx = null;
+
+  function syncMealChipUI() {
+    document.querySelectorAll('.meal-chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.meal === selectedMeal);
+    });
+  }
 
   function saveState() {
     localStorage.setItem('helloPetApp_v5', JSON.stringify(state));
@@ -1509,6 +1517,9 @@
       document.getElementById(id).classList.toggle('active', i === idx);
       document.getElementById('nav-' + i).classList.toggle('active', i === idx);
     });
+    if (idx === 0 && !userManualMealOverride) {
+      selectedMeal = getAutoMealByTime();
+    }
     refreshUI();
   }
 
@@ -1541,9 +1552,9 @@
   }
 
   function selectMeal(el) {
-    document.querySelectorAll('.meal-chip').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
     selectedMeal = el.dataset.meal;
+    userManualMealOverride = true;
+    syncMealChipUI();
     playTick();
   }
 
@@ -1604,11 +1615,10 @@
     const btn = document.getElementById('homeSaveBtn');
     if (btn) {
       const wTxt = waterDraftMl > 0 ? `｜喝水 +${waterDraftMl}ml` : '';
-      btn.textContent = `儲存紀錄（+${Math.round(totalAdd)} kcal${wTxt}）`;
+      btn.textContent = `儲存${selectedMeal}紀錄（+${Math.round(totalAdd)} kcal${wTxt}）`;
     }
   }
 
-  // 儲存紀錄（同時帶入本餐描述小字並同步至日曆）
   function saveAllSelectedFoods() {
     const pet = getPet();
     const nowTime = getNowTimeStr();
@@ -1659,6 +1669,8 @@
       document.getElementById('waterDraftHint').textContent = '本次 +0 ml';
     }
 
+    const savedMealName = selectedMeal;
+
     if (items.length > 0) {
       const totalGrams = items.reduce((s, it) => s + it.grams, 0);
       const totalKcal = Math.round(items.reduce((s, it) => s + it.kcal, 0) * 10) / 10;
@@ -1668,7 +1680,7 @@
         id: 'mg_' + Date.now(),
         date: todayStr,
         time: nowTime,
-        meal: selectedMeal,
+        meal: savedMealName,
         memo: memoText,
         items,
         totalGrams,
@@ -1677,16 +1689,20 @@
       document.getElementById('mealMemoInput').value = '';
     }
 
+    // 儲存後恢復依當前時間自動判斷餐別
+    userManualMealOverride = false;
+    selectedMeal = getAutoMealByTime();
+
     playTick();
     saveState();
     refreshUI();
 
     if (items.length > 0 && addedWater > 0) {
-      showToast(`已儲存 ${selectedMeal} 及喝水 +${addedWater}ml`);
+      showToast(`已儲存 ${savedMealName} 及喝水 +${addedWater}ml`);
     } else if (addedWater > 0) {
       showToast(`已記錄喝水 +${addedWater} ml`);
     } else {
-      showToast(`已儲存 ${selectedMeal}紀錄`);
+      showToast(`已儲存 ${savedMealName}紀錄`);
     }
   }
 
@@ -2011,7 +2027,6 @@
     });
   }
 
-  // === 三星風格滿版日曆 ＋ 彈出式明細視窗 ===
   function changeMonth(delta) {
     calCursor.setMonth(calCursor.getMonth() + delta);
     renderCalendarPage();
@@ -2048,7 +2063,6 @@
     showToast(`已新增並套用貼圖 ${val}`);
   }
 
-  // 按下確認打勾（✓）寫入當日小字並同步日曆與彈出明細
   function confirmDayNote() {
     const pet = getPet();
     const val = document.getElementById('modalDayNoteInput').value.trim();
@@ -2082,7 +2096,6 @@
     document.getElementById('modalDayTitle').textContent = `${pet.name}・${calSelectedDate}`;
     document.getElementById('modalDayKcalSub').textContent = `當日總熱量：${selKcal} / ${targetKcal} kcal`;
 
-    // 貼圖選擇網格
     const curSticker = selMeta.mood || '';
     let stickerHtml = `<button class="sticker-btn ${curSticker === '' ? 'active' : ''}" onclick="setDaySticker('')">無</button>`;
     stickerHtml += state.stickers.map(st => `
@@ -2090,10 +2103,8 @@
     `).join('');
     document.getElementById('modalStickerGrid').innerHTML = stickerHtml;
 
-    // 輸入框同步
     document.getElementById('modalDayNoteInput').value = selMeta.note || '';
 
-    // 補貨提醒
     const autoRestockItems = [];
     state.foods.forEach(f => {
       const info = calcFoodRestockInfo(f, pet);
@@ -2103,7 +2114,6 @@
     const listEl = document.getElementById('modalDayLogsList');
     let html = '';
 
-    // 若有按「✓」儲存的當日小字，在明細最上方彈出一張小字卡
     if (selMeta.note) {
       html += `
         <div class="meal-group-card" style="background:#FFF9EB;border:1px solid var(--morandi-yellow);">
@@ -2183,7 +2193,6 @@
       const isRestock = !!autoRestockMap[dateStr] || !!pet.manualRestockDates?.[dateStr];
       const todayCls = dateStr === todayStr ? 'is-today' : '';
 
-      // 收集當天各餐寫的小字或當日總小字
       const mealMemos = dayGroups.map(g => g.memo).filter(Boolean);
       const displayNote = meta.note || mealMemos[0] || '';
 
@@ -2530,6 +2539,11 @@
     const minKcal = Number(pet.minKcal) || 187;
     const targetKcal = Number(pet.targetKcal) || 200;
 
+    if (!userManualMealOverride) {
+      selectedMeal = getAutoMealByTime();
+    }
+    syncMealChipUI();
+
     document.documentElement.style.setProperty('--bowl-color', bowl.color);
 
     document.getElementById('activePetBadge').textContent = pet.name;
@@ -2591,7 +2605,6 @@
     }
     updatePreviewTotal();
 
-    // 首頁左下：整餐合併群組紀錄（含各餐備註小字）
     document.getElementById('todayGramsBadge').textContent = `共 ${todayGrams}g`;
     const homeLogEl = document.getElementById('homeTodayLogList');
     homeLogEl.innerHTML = todayGroups.length === 0
@@ -2717,6 +2730,18 @@
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 1800);
   }
+
+  // 每分鐘自動檢查時段（若未手動切換，跨過 11:00 / 16:00 / 22:00 / 05:00 會自動切換餐別）
+  setInterval(() => {
+    if (!userManualMealOverride) {
+      const autoMeal = getAutoMealByTime();
+      if (autoMeal !== selectedMeal) {
+        selectedMeal = autoMeal;
+        syncMealChipUI();
+        updatePreviewTotal();
+      }
+    }
+  }, 30000);
 
   window.addEventListener('resize', () => {
     if (document.getElementById('page-stats').classList.contains('active')) {
