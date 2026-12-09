@@ -32,6 +32,7 @@
     --morandi-blue-light: #DCE5EC;
     --morandi-water: #89AEB8;
     --morandi-weight: #9A8F9E;
+    --morandi-gold: #C6A477;
     --bowl-color: #8DA4B8;
   }
 
@@ -71,7 +72,7 @@
   .brand-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
 
   .app-avatar {
@@ -94,26 +95,41 @@
   }
 
   .app-name {
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 700;
   }
 
   .pet-badge {
     background: var(--card-bg);
     border: 1px solid var(--border-soft);
-    padding: 2px 10px;
+    padding: 2px 9px;
     border-radius: 99px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
   }
 
+  .top-pills-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .top-cost-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5E4B32;
+    background: #EFE4D2;
+    padding: 3px 8px;
+    border-radius: 99px;
+  }
+
   .top-kcal-pill {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     color: #425B70;
     background: var(--morandi-blue-light);
-    padding: 3px 10px;
+    padding: 3px 9px;
     border-radius: 99px;
   }
 
@@ -402,7 +418,6 @@
     color: #FFFFFF;
   }
 
-  /* 待辦下方體重快捷輸入列 */
   .weight-quick-box {
     display: flex;
     align-items: center;
@@ -681,7 +696,7 @@
     flex-shrink: 0;
   }
 
-  /* ================= 分頁 4：設定資料庫 ================= */
+  /* ================= 分頁 4：設定資料庫（多批次庫存管理系統） ================= */
   .bowl-header-card {
     position: relative;
     flex-shrink: 0;
@@ -748,7 +763,15 @@
   }
 
   .db-half-card {
-    flex: 1;
+    flex: 1.25;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .db-todo-card {
+    flex: 0.75;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -789,6 +812,16 @@
     color: #FFFFFF;
     border-color: var(--morandi-blue);
     font-weight: 700;
+  }
+
+  .batch-badge {
+    font-size: 10px;
+    padding: 1.5px 6px;
+    border-radius: 5px;
+    background: #EFE4D2;
+    color: #5E4B32;
+    font-weight: 700;
+    cursor: pointer;
   }
 
   .swatch-grid {
@@ -912,7 +945,7 @@
     padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
     box-shadow: 0 12px 30px rgba(74, 71, 66, 0.2);
   }
 
@@ -941,6 +974,21 @@
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  .batch-card {
+    background: var(--card-sub);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-left: 3px solid var(--morandi-gold);
+  }
+  .batch-card.depleted {
+    opacity: 0.55;
+    border-left-color: var(--text-muted);
   }
 
   .toast {
@@ -972,7 +1020,10 @@
       <span class="app-name">Hello Pet</span>
       <span class="pet-badge" id="activePetBadge" onclick="goTab(4)">柔柔</span>
     </div>
-    <span class="top-kcal-pill" id="topKcalPill">0 / 200 kcal</span>
+    <div class="top-pills-right">
+      <span class="top-cost-pill" id="topCostPill">今日 $0</span>
+      <span class="top-kcal-pill" id="topKcalPill">0 / 200 kcal</span>
+    </div>
   </header>
 
   <main class="view-container">
@@ -1036,12 +1087,11 @@
         <div class="sub-panel">
           <div class="row-between">
             <span class="label-sm">今日已吃紀錄</span>
-            <span class="label-sm" id="todayGramsBadge">共 0g</span>
+            <span class="label-sm" id="todayGramsBadge">共 0g｜$0</span>
           </div>
           <div class="scroll-list" id="homeTodayLogList"></div>
         </div>
 
-        <!-- 右側：今日待辦 ＋ 下方體重快捷輸入框與確認鈕 -->
         <div class="sub-panel">
           <div class="row-between">
             <span class="label-sm">今日待辦</span>
@@ -1049,7 +1099,7 @@
           </div>
           <div class="scroll-list" id="homeTodoList"></div>
           <div class="weight-quick-box">
-            <input type="number" id="quickWeightInput" step="0.05" placeholder="體重 kg">
+            <input type="number" id="quickWeightInput" step="0.01" placeholder="今日體重 kg">
             <button class="weight-confirm-btn" onclick="saveQuickWeight()">確認</button>
           </div>
         </div>
@@ -1065,10 +1115,9 @@
       </div>
 
       <div class="stats-scroll">
-        <!-- 1. 互動式份量長條圖（支援圖例篩選單一食材 ＋ 點擊單根柱子顯示克數與連動圓環圖） -->
         <div class="chart-card">
           <div class="row-between">
-            <span style="font-size:12.5px;font-weight:700;" id="stackedChartTitle">每日進食份量堆疊（近 7 日克數）</span>
+            <span style="font-size:12.5px;font-weight:700;" id="stackedChartTitle">每日進食份量堆疊（點柱看佔比）</span>
             <span class="label-sm" id="statsAvgGrams">期均 0g</span>
           </div>
           <div class="chart-canvas-wrap">
@@ -1077,7 +1126,6 @@
           <div class="legend-pills" id="statsFoodLegend"></div>
         </div>
 
-        <!-- 2. 每日進食時間分佈 -->
         <div class="chart-card">
           <div class="row-between">
             <span style="font-size:12.5px;font-weight:700;">進食時間分佈（首餐～末餐）</span>
@@ -1088,10 +1136,9 @@
           </div>
         </div>
 
-        <!-- 3. 卡路里趨勢 ＋ 體重管理第二條折線（未量自動水平延續） -->
         <div class="chart-card">
           <div class="row-between">
-            <span style="font-size:12.5px;font-weight:700;" id="kcalChartTitle">卡路里與體重趨勢</span>
+            <span style="font-size:12.5px;font-weight:700;">卡路里與體重趨勢</span>
             <span class="label-sm" id="statsKcalTargetHint">最低 187 / 目標 200</span>
           </div>
           <div class="chart-canvas-wrap">
@@ -1103,11 +1150,20 @@
           </div>
         </div>
 
-        <!-- 4. 連動圓環圖（預設顯示今日 / 本週 / 本月，點擊上方長條柱可切換指定日/週/月） -->
+        <div class="chart-card">
+          <div class="row-between">
+            <span style="font-size:12.5px;font-weight:700;">伙食花費趨勢（按批次單價計算）</span>
+            <span class="label-sm" id="statsAvgCost">期均 $0</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartDailyCost"></canvas>
+          </div>
+        </div>
+
         <div class="chart-card">
           <div class="row-between">
             <span style="font-size:12.5px;font-weight:700;" id="donutTitleLabel">今日食物攝取佔比</span>
-            <span class="label-sm" id="statsDonutTotalBadge">共 0g</span>
+            <span class="label-sm" id="statsDonutTotalBadge">共 0g｜$0</span>
           </div>
           <div style="display:flex;align-items:center;gap:12px;">
             <div style="width:108px;height:108px;flex-shrink:0;">
@@ -1138,11 +1194,11 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 4：設定資料庫 ==================== -->
+    <!-- ==================== 分頁 4：設定資料庫（多批次庫存管理） ==================== -->
     <section class="page" id="page-db">
       <div class="card bowl-header-card">
         <div class="row-between">
-          <span style="font-size:12.5px;font-weight:700;">新增碗與資料備份</span>
+          <span style="font-size:12.5px;font-weight:700;">專屬碗與資料備份</span>
           <div style="display:flex;align-items:center;gap:5px;">
             <button class="mini-btn" onclick="exportBackupFile()">匯出備份</button>
             <label class="mini-btn" style="cursor:pointer;">
@@ -1161,13 +1217,13 @@
 
       <div class="card db-half-card">
         <div class="row-between">
-          <span class="label-sm">食物資料庫（顏色與庫存補貨）</span>
+          <span class="label-sm">食物庫存管理（支援每批次不同進價）</span>
           <button class="mini-btn" style="background:var(--morandi-blue);color:#fff;border:none;" onclick="openModal('foodModal')">＋ 新增食物</button>
         </div>
         <div class="scroll-list" id="dbFoodList"></div>
       </div>
 
-      <div class="card db-half-card">
+      <div class="card db-todo-card">
         <div class="row-between">
           <span class="label-sm">每日待辦設定（支援 1/2 分次勾選）</span>
           <button class="mini-btn" onclick="openModal('todoModal')">＋ 新增待辦</button>
@@ -1176,7 +1232,7 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 5：寵物設定 ==================== -->
+    <!-- ==================== 分頁 5：寵物設定（含每日體重歷史紀錄管理） ==================== -->
     <section class="page" id="page-pet">
       <div class="row-between">
         <div class="folder-tabs" id="petTabs"></div>
@@ -1186,7 +1242,10 @@
       <div class="card" style="display:flex;flex-direction:column;gap:6px;">
         <div class="row-between">
           <span class="label-sm">寵物檔案資料（修改後自動更新）</span>
-          <button class="mini-btn" style="color:#A85751;border-color:#D49A94;" onclick="deleteCurrentPet()">刪除檔案</button>
+          <div style="display:flex;gap:4px;">
+            <button class="mini-btn" onclick="openWeightHistoryModal()">體重紀錄表</button>
+            <button class="mini-btn" style="color:#A85751;border-color:#D49A94;" onclick="deleteCurrentPet()">刪除檔案</button>
+          </div>
         </div>
         <div class="pet-form-grid">
           <div>
@@ -1194,8 +1253,8 @@
             <input type="text" id="petNameInput" style="margin-top:2px;" onchange="updatePetProfile()">
           </div>
           <div>
-            <div class="label-sm">體重 (kg)</div>
-            <input type="number" id="petWeightInput" step="0.1" style="margin-top:2px;" onchange="updatePetWeight()">
+            <div class="label-sm">今日體重 (kg，僅寫入今日)</div>
+            <input type="number" id="petWeightInput" step="0.01" style="margin-top:2px;" onchange="updatePetWeightToday()">
           </div>
           <div>
             <div class="label-sm">最低卡路里攝取量 (kcal)</div>
@@ -1243,12 +1302,78 @@
   </nav>
 </div>
 
+<!-- ==================== 彈出視窗：多批次進貨與庫存成本管理 ==================== -->
+<div class="modal-backdrop" id="batchModal" onclick="if(event.target===this) closeModal('batchModal')">
+  <div class="modal-box">
+    <div class="row-between">
+      <div>
+        <div style="font-size:14.5px;font-weight:700;" id="batchModalTitle">食物庫存批次管理</div>
+        <div style="font-size:11px;color:var(--text-muted);" id="batchModalSub">先進先出扣庫存，依各批進價精準計費</div>
+      </div>
+      <button class="mini-btn" onclick="closeModal('batchModal')">✕</button>
+    </div>
+
+    <div style="background:var(--card-sub);padding:9px;border-radius:11px;display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:700;">＋ 新增進貨批次</div>
+      <div class="pet-form-grid">
+        <div>
+          <div class="label-sm">進貨日期</div>
+          <input type="date" id="batchDateInput" style="margin-top:2px;">
+        </div>
+        <div>
+          <div class="label-sm">每日預計用量 (g)</div>
+          <input type="number" id="batchDailyUseInput" min="1" placeholder="21" style="margin-top:2px;">
+        </div>
+        <div>
+          <div class="label-sm">購買包數 / 罐數</div>
+          <input type="number" id="batchPacksInput" min="1" placeholder="例如：12" oninput="syncBatchPriceFields('packs')" style="margin-top:2px;">
+        </div>
+        <div>
+          <div class="label-sm">每包克數 (g)</div>
+          <input type="number" id="batchPackGramsInput" min="1" placeholder="例如：85" oninput="syncBatchPriceFields('grams')" style="margin-top:2px;">
+        </div>
+        <div>
+          <div class="label-sm">每包單價 (元/包)</div>
+          <input type="number" id="batchUnitPriceInput" min="0" step="0.1" placeholder="例如：38" oninput="syncBatchPriceFields('unit')" style="margin-top:2px;">
+        </div>
+        <div>
+          <div class="label-sm">批次總金額 (元)</div>
+          <input type="number" id="batchTotalPriceInput" min="0" step="1" placeholder="例如：456" oninput="syncBatchPriceFields('total')" style="margin-top:2px;">
+        </div>
+      </div>
+      <div class="row-between" style="font-size:11px;color:#5E4B32;font-weight:700;">
+        <span id="batchCalcPreview">總重 0g｜單價 $0.00 / g</span>
+        <button class="mini-btn" style="background:var(--morandi-blue);color:#fff;border:none;padding:4px 12px;" onclick="addNewBatch()">加入此批次</button>
+      </div>
+    </div>
+
+    <div class="label-sm">歷史進貨批次清單（依進貨日先進先出扣除）</div>
+    <div class="scroll-list" id="batchListContainer" style="min-height:110px;max-height:35dvh;"></div>
+  </div>
+</div>
+
+<!-- ==================== 彈出視窗：每日獨立體重紀錄表 ==================== -->
+<div class="modal-backdrop" id="weightHistoryModal" onclick="if(event.target===this) closeModal('weightHistoryModal')">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="row-between">
+      <div style="font-size:14px;font-weight:700;">每日體重獨立紀錄（不互相覆蓋）</div>
+      <button class="mini-btn" onclick="closeModal('weightHistoryModal')">✕</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <input type="date" id="histWeightDate" style="flex:1.2;">
+      <input type="number" id="histWeightVal" step="0.01" placeholder="kg" style="flex:0.8;">
+      <button class="mini-btn" style="background:var(--morandi-weight);color:#fff;border:none;" onclick="saveSpecificDateWeight()">儲存</button>
+    </div>
+    <div class="scroll-list" id="weightHistoryList" style="min-height:130px;max-height:42dvh;"></div>
+  </div>
+</div>
+
 <!-- ==================== 彈出視窗：日曆單日明細＋自訂貼圖＋確認打勾 ==================== -->
 <div class="modal-backdrop" id="dayDetailModal" onclick="if(event.target===this) closeModal('dayDetailModal')">
   <div class="modal-box">
     <div class="row-between">
       <div>
-        <div style="font-size:15px;font-weight:700;" id="modalDayTitle">柔柔・2026-12-08</div>
+        <div style="font-size:15px;font-weight:700;" id="modalDayTitle">柔柔・2026-12-09</div>
         <div style="font-size:11.5px;color:#425B70;font-weight:600;" id="modalDayKcalSub">當日熱量：0 / 200 kcal</div>
       </div>
       <div style="display:flex;gap:5px;">
@@ -1297,10 +1422,10 @@
   </div>
 </div>
 
-<!-- 彈出視窗：新增食物 -->
+<!-- 彈出視窗：新增食物（含首批進貨包數與單包/總金額） -->
 <div class="modal-backdrop" id="foodModal" onclick="if(event.target===this) closeModal('foodModal')">
   <div class="modal-box" style="max-width:340px;">
-    <div style="font-size:14px;font-weight:700;">新增食物至資料庫</div>
+    <div style="font-size:14px;font-weight:700;">新增食物與首批進貨</div>
     <select id="newFoodCategory">
       <option value="餐包">餐包（主食組）</option>
       <option value="飼料">飼料（主食組）</option>
@@ -1309,8 +1434,9 @@
     </select>
     <input type="text" id="newFoodName" placeholder="食物名稱（例如：惜時雞肉番茄罐）">
     <input type="number" id="newFoodKcal" step="0.001" placeholder="每 1 克大卡數（例如：0.80）">
-    <input type="number" id="newFoodPacks" placeholder="進貨包數（例如：12）">
+    <input type="number" id="newFoodPacks" placeholder="首批進貨包數（例如：12）">
     <input type="number" id="newFoodPackGrams" placeholder="每包克數（例如：85）">
+    <input type="number" id="newFoodTotalCost" placeholder="首批進貨總金額（元，例如：450）">
     <input type="number" id="newFoodDailyUse" placeholder="預計每天吃幾克（例如：21）">
     <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
       <input type="checkbox" id="newFoodIsStaple">
@@ -1319,25 +1445,6 @@
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal('foodModal')">取消</button>
       <button class="btn-confirm" onclick="addFoodItem()">新增</button>
-    </div>
-  </div>
-</div>
-
-<!-- 彈出視窗：庫存補貨設定 -->
-<div class="modal-backdrop" id="stockModal" onclick="if(event.target===this) closeModal('stockModal')">
-  <div class="modal-box" style="max-width:340px;">
-    <div style="font-size:14px;font-weight:700;" id="stockModalTitle">設定庫存與補貨預測</div>
-    <div class="label-sm">進貨起始日期</div>
-    <input type="date" id="stockStartDate">
-    <div class="label-sm">買了幾包 / 罐</div>
-    <input type="number" id="stockPacks" min="1">
-    <div class="label-sm">每包幾克 (g)</div>
-    <input type="number" id="stockPackGrams" min="1">
-    <div class="label-sm">預計一天吃多少克 (g/天)</div>
-    <input type="number" id="stockDailyGrams" min="1">
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('stockModal')">取消</button>
-      <button class="btn-confirm" onclick="saveStockSettings()">儲存並同步日曆</button>
     </div>
   </div>
 </div>
@@ -1365,7 +1472,7 @@
   <div class="modal-box" style="max-width:340px;">
     <div style="font-size:14px;font-weight:700;">新增寵物檔案</div>
     <input type="text" id="newPetName" placeholder="寵物名字（例如：柔柔）">
-    <input type="number" id="newPetWeight" step="0.1" placeholder="體重 kg（例如：3.7）">
+    <input type="number" id="newPetWeight" step="0.01" placeholder="今日體重 kg（例如：3.6）">
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal('petModal')">取消</button>
       <button class="btn-confirm" onclick="createPet()">建立</button>
@@ -1391,9 +1498,15 @@
 
   const SLIDER_MAX = 40;
 
+  function formatLocalDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   function getTodayStr() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return formatLocalDate(new Date());
   }
 
   function getNowTimeStr() {
@@ -1410,11 +1523,26 @@
   }
 
   const DEFAULT_FOODS = [
-    { id: 'f_green', category: '餐包', name: '皇家 12+ 老犬餐包(綠)', kcalPerGram: 0.88, isStaple: true, color: '#9EB0A2', stockStart: getTodayStr(), packs: 12, packGrams: 85, dailyUse: 21 },
-    { id: 'f_yellow', category: '餐包', name: '皇家 貴賓餐包(黃)', kcalPerGram: 0.94, isStaple: true, color: '#DFC38C', stockStart: getTodayStr(), packs: 12, packGrams: 85, dailyUse: 21 },
-    { id: 'f_zenith', category: '飼料', name: 'Zenith 高齡軟飼料', kcalPerGram: 2.515, isStaple: true, color: '#8DA4B8', stockStart: getTodayStr(), packs: 2, packGrams: 500, dailyUse: 60 },
-    { id: 'f_chicken', category: '雞肉', name: '水煮去皮雞腿肉', kcalPerGram: 1.45, isStaple: false, color: '#CC9B83', stockStart: getTodayStr(), packs: 1, packGrams: 300, dailyUse: 30 },
-    { id: 'f_can', category: '罐頭', name: '惜時 雞肉番茄副食罐', kcalPerGram: 0.80, isStaple: false, color: '#C8A29E', stockStart: getTodayStr(), packs: 6, packGrams: 70, dailyUse: 15 }
+    {
+      id: 'f_green', category: '餐包', name: '皇家 12+ 老犬餐包(綠)', kcalPerGram: 0.88, isStaple: true, color: '#9EB0A2', dailyUse: 21,
+      batches: [{ id: 'b1', date: '2026-12-01', packs: 12, packGrams: 85, totalCost: 456 }]
+    },
+    {
+      id: 'f_yellow', category: '餐包', name: '皇家 貴賓餐包(黃)', kcalPerGram: 0.94, isStaple: true, color: '#DFC38C', dailyUse: 21,
+      batches: [{ id: 'b2', date: '2026-12-01', packs: 12, packGrams: 85, totalCost: 480 }]
+    },
+    {
+      id: 'f_zenith', category: '飼料', name: 'Zenith 高齡軟飼料', kcalPerGram: 2.515, isStaple: true, color: '#8DA4B8', dailyUse: 60,
+      batches: [{ id: 'b3', date: '2026-12-01', packs: 1, packGrams: 1200, totalCost: 620 }]
+    },
+    {
+      id: 'f_chicken', category: '雞肉', name: '水煮去皮雞腿肉', kcalPerGram: 1.45, isStaple: false, color: '#CC9B83', dailyUse: 30,
+      batches: [{ id: 'b4', date: '2026-12-01', packs: 1, packGrams: 300, totalCost: 90 }]
+    },
+    {
+      id: 'f_can', category: '罐頭', name: '惜時 雞肉番茄副食罐', kcalPerGram: 0.80, isStaple: false, color: '#C8A29E', dailyUse: 15,
+      batches: [{ id: 'b5', date: '2026-12-01', packs: 6, packGrams: 80, totalCost: 168 }]
+    }
   ];
 
   const DEFAULT_TODOS = [
@@ -1426,52 +1554,70 @@
 
   const DEFAULT_STICKERS = ['🐶', '🍖', '🥰', '😋', '💊', '💤', '💩', '🩺'];
 
-  let state = JSON.parse(localStorage.getItem('helloPetApp_v5')) || {
-    activePetId: 'rourou',
-    activeBowlId: 'b_rourou',
-    bowls: [
-      { id: 'b_rourou', name: '柔柔專屬碗', cap: 100, color: '#8DA4B8' }
-    ],
-    stickers: DEFAULT_STICKERS,
-    foods: DEFAULT_FOODS,
-    todoTemplates: DEFAULT_TODOS,
-    pets: {
-      rourou: {
-        id: 'rourou',
-        name: '柔柔',
-        weight: 3.7,
-        minKcal: 187,
-        targetKcal: 200,
-        targetWater: 185,
-        customGroupGrams: { f_green: 21, f_yellow: 21 },
-        weightLogs: {}, // { '2026-12-08': 3.7 }
-        waterLogs: {},
-        todoProgress: {},
-        dayMeta: {},
-        manualRestockDates: {},
-        mealGroups: []
-      }
+  function loadAndMigrateState() {
+    let raw = JSON.parse(localStorage.getItem('helloPetApp_v6')) || JSON.parse(localStorage.getItem('helloPetApp_v5'));
+    if (!raw) {
+      return {
+        activePetId: 'rourou',
+        activeBowlId: 'b_rourou',
+        bowls: [{ id: 'b_rourou', name: '柔柔專屬碗', cap: 100, color: '#8DA4B8' }],
+        stickers: DEFAULT_STICKERS,
+        foods: DEFAULT_FOODS,
+        todoTemplates: DEFAULT_TODOS,
+        pets: {
+          rourou: {
+            id: 'rourou',
+            name: '柔柔',
+            weight: 3.6,
+            minKcal: 183,
+            targetKcal: 200,
+            targetWater: 180,
+            customGroupGrams: { f_green: 21, f_yellow: 21 },
+            weightLogs: { [getTodayStr()]: 3.6 },
+            waterLogs: {},
+            todoProgress: {},
+            dayMeta: {},
+            manualRestockDates: {},
+            mealGroups: []
+          }
+        }
+      };
     }
-  };
-
-  if (!state.stickers || state.stickers.length === 0) {
-    state.stickers = DEFAULT_STICKERS;
+    (raw.foods || []).forEach(f => {
+      if (!Array.isArray(f.batches)) {
+        f.batches = [{
+          id: 'b_mig_' + f.id,
+          date: f.stockStart || '2026-12-01',
+          packs: Number(f.packs) || 1,
+          packGrams: Number(f.packGrams) || 100,
+          totalCost: Number(f.totalCost) || 0
+        }];
+      }
+    });
+    Object.values(raw.pets || {}).forEach(p => {
+      if (!p.weightLogs || typeof p.weightLogs !== 'object') {
+        p.weightLogs = {};
+      }
+    });
+    if (!raw.stickers || raw.stickers.length === 0) raw.stickers = DEFAULT_STICKERS;
+    return raw;
   }
+
+  let state = loadAndMigrateState();
 
   let selectedMeal = getAutoMealByTime();
   let userManualMealOverride = false;
   let stapleDraftGrams = {};
   let waterDraftMl = 0;
 
-  // 互動式統計儀表板狀態
-  let statsRange = 'day';            // 'day' | 'week' | 'month'
-  let statsFilterFoodId = null;      // null = 全部堆疊, 字串 = 篩選單一食材
-  let statsSelectedBucketIdx = null; // null = 預設當期(今日/本週/本月), 數字 = 點選的柱子索引
-  let lastBarHitRects = [];          // 儲存柱狀圖每根柱子的點擊座標區間
+  let statsRange = 'day';
+  let statsFilterFoodId = null;
+  let statsSelectedBucketIdx = null;
+  let lastBarHitRects = [];
 
   let calCursor = new Date();
   let calSelectedDate = getTodayStr();
-  let editingStockFoodId = null;
+  let editingBatchFoodId = null;
   let bowlModalMode = 'new';
   let modalDraftBowlColor = '#8DA4B8';
   let audioCtx = null;
@@ -1483,7 +1629,7 @@
   }
 
   function saveState() {
-    localStorage.setItem('helloPetApp_v5', JSON.stringify(state));
+    localStorage.setItem('helloPetApp_v6', JSON.stringify(state));
   }
 
   function exportBackupFile() {
@@ -1505,8 +1651,8 @@
       try {
         const parsed = JSON.parse(ev.target.result);
         if (parsed && parsed.pets && parsed.foods) {
-          state = parsed;
-          if (!state.stickers) state.stickers = DEFAULT_STICKERS;
+          localStorage.setItem('helloPetApp_v6', JSON.stringify(parsed));
+          state = loadAndMigrateState();
           saveState();
           refreshUI();
           showToast('資料還原成功！');
@@ -1532,22 +1678,98 @@
     return state.bowls.find(b => b.id === state.activeBowlId) || state.bowls[0];
   }
 
-  function getFlattenedLogs(pet) {
-    const flat = [];
-    (pet.mealGroups || []).forEach(g => {
+  function computeFifoLedger(pet) {
+    const foodBatchMap = {};
+    state.foods.forEach(f => {
+      const sorted = [...(f.batches || [])]
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+        .map(b => {
+          const totalGrams = Math.max(1, (Number(b.packs) || 1) * (Number(b.packGrams) || 1));
+          const totalCost = Math.max(0, Number(b.totalCost) || 0);
+          return {
+            ...b,
+            totalGrams,
+            totalCost,
+            costPerGram: totalCost / totalGrams,
+            remainGrams: totalGrams
+          };
+        });
+      foodBatchMap[f.id] = sorted;
+    });
+
+    const groupsAsc = [...(pet.mealGroups || [])].sort((a, b) => {
+      const tA = `${a.date} ${a.time || '00:00'}`;
+      const tB = `${b.date} ${b.time || '00:00'}`;
+      return tA.localeCompare(tB);
+    });
+
+    const groupCostMap = {};
+    const flatLogs = [];
+
+    groupsAsc.forEach(g => {
+      let gCost = 0;
       (g.items || []).forEach(it => {
-        flat.push({
+        let needGrams = Number(it.grams) || 0;
+        let itemCost = 0;
+        const batches = foodBatchMap[it.foodId] || [];
+
+        for (let i = 0; i < batches.length && needGrams > 0; i++) {
+          const b = batches[i];
+          if (b.remainGrams <= 0) continue;
+          const take = Math.min(b.remainGrams, needGrams);
+          itemCost += take * b.costPerGram;
+          b.remainGrams -= take;
+          needGrams -= take;
+        }
+
+        if (needGrams > 0 && batches.length > 0) {
+          itemCost += needGrams * batches[batches.length - 1].costPerGram;
+        }
+
+        gCost += itemCost;
+        flatLogs.push({
           date: g.date,
           time: g.time,
           meal: g.meal,
           foodId: it.foodId,
           foodName: it.foodName,
           grams: it.grams,
-          kcal: it.kcal
+          kcal: it.kcal,
+          cost: itemCost
         });
       });
+      groupCostMap[g.id] = gCost;
     });
-    return flat;
+
+    const foodInventorySummary = {};
+    state.foods.forEach(f => {
+      const batches = foodBatchMap[f.id] || [];
+      const totalRemainGrams = Math.round(batches.reduce((s, b) => s + b.remainGrams, 0));
+      const totalRemainValue = Math.round(batches.reduce((s, b) => s + b.remainGrams * b.costPerGram, 0));
+      const activeBatch = batches.find(b => b.remainGrams > 0) || batches[batches.length - 1];
+      const currentCostPerGram = activeBatch ? activeBatch.costPerGram : 0;
+
+      const dailyUse = Math.max(1, Number(f.dailyUse) || 20);
+      const daysLeft = Math.floor(totalRemainGrams / dailyUse);
+
+      const today = new Date();
+      const runOutDate = new Date(today);
+      runOutDate.setDate(today.getDate() + daysLeft);
+
+      const restockDate = new Date(runOutDate);
+      restockDate.setDate(runOutDate.getDate() - 7);
+
+      foodInventorySummary[f.id] = {
+        batches,
+        totalRemainGrams,
+        totalRemainValue,
+        currentCostPerGram,
+        daysLeft,
+        restockDateStr: formatLocalDate(restockDate)
+      };
+    });
+
+    return { groupCostMap, flatLogs, foodInventorySummary };
   }
 
   function playTick() {
@@ -1578,34 +1800,6 @@
       selectedMeal = getAutoMealByTime();
     }
     refreshUI();
-  }
-
-  function calcFoodRestockInfo(food, pet) {
-    const totalInitGrams = (Number(food.packs) || 0) * (Number(food.packGrams) || 0);
-    const dailyUse = Math.max(1, Number(food.dailyUse) || 20);
-    const startDate = food.stockStart || getTodayStr();
-    const flatLogs = getFlattenedLogs(pet);
-
-    const usedGrams = flatLogs
-      .filter(l => l.foodId === food.id && l.date >= startDate)
-      .reduce((sum, l) => sum + l.grams, 0);
-
-    const remainGrams = Math.max(0, Math.round(totalInitGrams - usedGrams));
-    const daysLeft = Math.floor(remainGrams / dailyUse);
-
-    const today = new Date();
-    const runOutDate = new Date(today);
-    runOutDate.setDate(today.getDate() + daysLeft);
-
-    const restockDate = new Date(runOutDate);
-    restockDate.setDate(runOutDate.getDate() - 7);
-
-    const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    return {
-      remainGrams,
-      daysLeft,
-      restockDateStr: fmt(restockDate)
-    };
   }
 
   function selectMeal(el) {
@@ -1656,23 +1850,33 @@
   }
 
   function updatePreviewTotal() {
-    let totalAdd = 0;
+    const pet = getPet();
+    const ledger = computeFifoLedger(pet);
+    let totalAddKcal = 0;
+    let totalAddCost = 0;
+
     const staples = state.foods.filter(f => f.isStaple).slice(0, 3);
     staples.forEach(f => {
-      totalAdd += (Number(stapleDraftGrams[f.id]) || 0) * f.kcalPerGram;
+      const g = Number(stapleDraftGrams[f.id]) || 0;
+      if (g > 0) {
+        totalAddKcal += g * f.kcalPerGram;
+        totalAddCost += g * (ledger.foodInventorySummary[f.id]?.currentCostPerGram || 0);
+      }
     });
 
     const otherId = document.getElementById('otherFoodSelect')?.value;
     const otherGrams = Number(document.getElementById('otherGramSelect')?.value) || 0;
     const otherFood = state.foods.find(f => f.id === otherId);
     if (otherFood && otherGrams > 0) {
-      totalAdd += otherGrams * otherFood.kcalPerGram;
+      totalAddKcal += otherGrams * otherFood.kcalPerGram;
+      totalAddCost += otherGrams * (ledger.foodInventorySummary[otherFood.id]?.currentCostPerGram || 0);
     }
 
     const btn = document.getElementById('homeSaveBtn');
     if (btn) {
-      const wTxt = waterDraftMl > 0 ? `｜喝水 +${waterDraftMl}ml` : '';
-      btn.textContent = `儲存${selectedMeal}紀錄（+${Math.round(totalAdd)} kcal${wTxt}）`;
+      const costTxt = totalAddCost > 0 ? `｜約$${Math.round(totalAddCost)}` : '';
+      const wTxt = waterDraftMl > 0 ? `｜水+${waterDraftMl}ml` : '';
+      btn.textContent = `儲存${selectedMeal}紀錄（+${Math.round(totalAddKcal)} kcal${costTxt}${wTxt}）`;
     }
   }
 
@@ -1786,7 +1990,20 @@
     refreshUI();
   }
 
-  // === 首頁「今日待辦」下方體重快捷儲存 ===
+  function setWeightForDate(pet, dateStr, weightVal) {
+    if (!pet.weightLogs) pet.weightLogs = {};
+    pet.weightLogs[dateStr] = Number(weightVal);
+
+    const sortedDates = Object.keys(pet.weightLogs).sort();
+    const latestDate = sortedDates[sortedDates.length - 1];
+    if (latestDate) {
+      const latestW = Number(pet.weightLogs[latestDate]);
+      pet.weight = latestW;
+      pet.minKcal = Math.round(70 * Math.pow(latestW, 0.75));
+      pet.targetWater = Math.round(latestW * 50);
+    }
+  }
+
   function saveQuickWeight() {
     const input = document.getElementById('quickWeightInput');
     const val = parseFloat(input.value);
@@ -1795,35 +2012,94 @@
       return;
     }
     const pet = getPet();
-    const today = getTodayStr();
-    if (!pet.weightLogs) pet.weightLogs = {};
-    pet.weightLogs[today] = val;
-    pet.weight = val;
-    pet.minKcal = Math.round(70 * Math.pow(val, 0.75));
-    pet.targetWater = Math.round(val * 50);
+    const todayStr = getTodayStr();
+    setWeightForDate(pet, todayStr, val);
 
     input.value = '';
     playTick();
     saveState();
     refreshUI();
-    showToast(`已記錄今日體重 ${val} kg`);
+    showToast(`已獨立儲存 ${todayStr} 體重：${val} kg`);
   }
 
-  // 取得指定日期的體重（若當日未測量，自動向前尋找最近一次體重維持水平）
+  function updatePetWeightToday() {
+    const pet = getPet();
+    const w = parseFloat(document.getElementById('petWeightInput').value);
+    if (isNaN(w) || w <= 0) return;
+    const todayStr = getTodayStr();
+    setWeightForDate(pet, todayStr, w);
+    saveState();
+    refreshUI();
+    showToast(`已更新今日 (${todayStr}) 體重：${w} kg`);
+  }
+
+  function openWeightHistoryModal() {
+    document.getElementById('histWeightDate').value = getTodayStr();
+    document.getElementById('histWeightVal').value = '';
+    renderWeightHistoryModal();
+    openModal('weightHistoryModal');
+  }
+
+  function saveSpecificDateWeight() {
+    const dateStr = document.getElementById('histWeightDate').value;
+    const val = parseFloat(document.getElementById('histWeightVal').value);
+    if (!dateStr || isNaN(val) || val <= 0) {
+      showToast('請選擇日期並輸入體重');
+      return;
+    }
+    const pet = getPet();
+    setWeightForDate(pet, dateStr, val);
+    document.getElementById('histWeightVal').value = '';
+    playTick();
+    saveState();
+    renderWeightHistoryModal();
+    refreshUI();
+    showToast(`已儲存 ${dateStr}：${val} kg`);
+  }
+
+  function deleteWeightEntry(dateStr) {
+    const pet = getPet();
+    if (pet.weightLogs && pet.weightLogs[dateStr] !== undefined) {
+      delete pet.weightLogs[dateStr];
+      saveState();
+      renderWeightHistoryModal();
+      refreshUI();
+    }
+  }
+
+  function renderWeightHistoryModal() {
+    const pet = getPet();
+    const logs = pet.weightLogs || {};
+    const datesDesc = Object.keys(logs).sort().reverse();
+    const listEl = document.getElementById('weightHistoryList');
+    if (datesDesc.length === 0) {
+      listEl.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:18px 0;">尚無體重測量紀錄</div>`;
+    } else {
+      listEl.innerHTML = datesDesc.map(d => `
+        <div class="meal-group-card" style="flex-direction:row;justify-content:space-between;align-items:center;">
+          <span><strong>${d}</strong></span>
+          <div>
+            <strong style="color:#5E4B63;">${logs[d]} kg</strong>
+            <button class="del-btn" onclick="deleteWeightEntry('${d}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
   function getEffectiveWeightOnDate(pet, targetDateStr) {
     const logs = pet.weightLogs || {};
     if (logs[targetDateStr] !== undefined) return Number(logs[targetDateStr]);
-    const pastDates = Object.keys(logs).filter(d => d <= targetDateStr).sort();
+    const pastDates = Object.keys(logs).filter(d => d < targetDateStr).sort();
     if (pastDates.length > 0) {
       return Number(logs[pastDates[pastDates.length - 1]]);
     }
-    return Number(pet.weight) || 3.7;
+    return Number(pet.weight) || 3.6;
   }
 
-  // === 互動式統計儀表板邏輯 ===
   function setStatsRange(range) {
     statsRange = range;
-    statsSelectedBucketIdx = null; // 切換日/週/月時重置柱子選擇（回到預設當期）
+    statsSelectedBucketIdx = null;
     document.querySelectorAll('.range-tab').forEach(b => {
       b.classList.toggle('active', b.dataset.range === range);
     });
@@ -1832,24 +2108,19 @@
   }
 
   function toggleStatsFoodFilter(foodId) {
-    if (statsFilterFoodId === foodId) {
-      statsFilterFoodId = null; // 再點一次恢復全部堆疊
-    } else {
-      statsFilterFoodId = foodId;
-    }
+    statsFilterFoodId = (statsFilterFoodId === foodId) ? null : foodId;
     playTick();
     renderStatsCharts();
   }
 
-  function getStatsBuckets(pet) {
-    const flatLogs = getFlattenedLogs(pet);
+  function getStatsBuckets(pet, flatLogs) {
     const buckets = [];
 
     if (statsRange === 'day') {
       for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
-        const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const dateStr = formatLocalDate(d);
         buckets.push({
           label: `${d.getMonth() + 1}/${d.getDate()}`,
           fullLabel: i === 0 ? '今日' : `${d.getMonth() + 1}/${d.getDate()}`,
@@ -1863,8 +2134,7 @@
         endD.setDate(endD.getDate() - w * 7);
         const startD = new Date(endD);
         startD.setDate(endD.getDate() - 6);
-        const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const sStr = fmt(startD), eStr = fmt(endD);
+        const sStr = formatLocalDate(startD), eStr = formatLocalDate(endD);
         buckets.push({
           label: `${startD.getMonth() + 1}/${startD.getDate()}週`,
           fullLabel: w === 0 ? '本週' : `${startD.getMonth() + 1}/${startD.getDate()}~${endD.getMonth() + 1}/${endD.getDate()}`,
@@ -1878,7 +2148,7 @@
         d.setMonth(d.getMonth() - m);
         const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         const lastDayOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-        const endStr = `${lastDayOfMonth.getFullYear()}-${String(lastDayOfMonth.getMonth() + 1).padStart(2, '0')}-${String(lastDayOfMonth.getDate()).padStart(2, '0')}`;
+        const endStr = formatLocalDate(lastDayOfMonth);
         buckets.push({
           label: `${d.getMonth() + 1}月`,
           fullLabel: m === 0 ? '本月' : `${d.getFullYear()}年${d.getMonth() + 1}月`,
@@ -1892,14 +2162,14 @@
 
   function renderStatsCharts() {
     const pet = getPet();
+    const ledger = computeFifoLedger(pet);
     const minKcal = Number(pet.minKcal) || 187;
     const targetKcal = Number(pet.targetKcal) || 200;
     document.getElementById('statsKcalTargetHint').textContent = `最低 ${minKcal} / 目標 ${targetKcal}`;
 
-    const buckets = getStatsBuckets(pet);
+    const buckets = getStatsBuckets(pet, ledger.flatLogs);
     const n = buckets.length;
 
-    // 篩選後的食材列表（若點選單一圖例則只計算該食材，否則計算全部堆疊）
     const activeFoods = statsFilterFoodId
       ? state.foods.filter(f => f.id === statsFilterFoodId)
       : state.foods;
@@ -1910,7 +2180,6 @@
       ? `${rangeWord}「${filterFoodObj.name}」克數`
       : `${rangeWord}進食份量堆疊（點柱看佔比）`;
 
-    // 1. 互動式堆疊 / 單一食物長條圖
     const c1 = document.getElementById('chartStackedGrams');
     const ctx1 = setupCanvas(c1);
     lastBarHitRects = [];
@@ -1950,7 +2219,6 @@
         let accY = padT + plotH;
         const barTotalG = Math.round(totals[idx]);
 
-        // 記錄點擊感應區間
         lastBarHitRects.push({
           idx,
           x1: padL + slotW * idx,
@@ -1967,7 +2235,6 @@
           }
         });
 
-        // 若該柱子被點選，畫出選取外框並在柱頂顯示總克數
         if (statsSelectedBucketIdx === idx) {
           ctx1.strokeStyle = '#4A4742';
           ctx1.lineWidth = 1.8;
@@ -1986,7 +2253,6 @@
         ctx1.fillText(b.label, cx, h - 5);
       });
 
-      // 渲染可點擊篩選的食材圖例（含「全部」重置鈕）
       let legendHtml = `
         <div class="legend-pill ${statsFilterFoodId === null ? 'active' : ''}" onclick="toggleStatsFoodFilter(null)">
           <span>全部堆疊</span>
@@ -2005,7 +2271,6 @@
       document.getElementById('statsFoodLegend').innerHTML = legendHtml;
     }
 
-    // 2. 進食時間分佈圖
     const c2 = document.getElementById('chartEatTimes');
     const ctx2 = setupCanvas(c2);
     if (ctx2) {
@@ -2054,7 +2319,6 @@
       drawLinePoints(ctx2, lastPts, '#8DA4B8');
     }
 
-    // 3. 卡路里趨勢 ＋ 第二條體重管理折線（未測量自動維持前次水平）
     const c3 = document.getElementById('chartDailyKcal');
     const ctx3 = setupCanvas(c3);
     if (ctx3) {
@@ -2070,12 +2334,10 @@
       });
       const maxK = Math.max(targetKcal + 40, ...kcals);
 
-      // 取得各時段有效體重陣列（水平延續）
       const weights = buckets.map(b => getEffectiveWeightOnDate(pet, b.endDateStr));
       const minW = Math.max(0.5, Math.min(...weights) - 0.3);
       const maxW = Math.max(...weights) + 0.3;
 
-      // 目標與最低熱量虛線
       const yTarget = padT + plotH * (1 - targetKcal / maxK);
       ctx3.save();
       ctx3.setLineDash([4, 3]);
@@ -2087,14 +2349,12 @@
       ctx3.beginPath(); ctx3.moveTo(padL, yMin); ctx3.lineTo(w - padR, yMin); ctx3.stroke();
       ctx3.restore();
 
-      // 左側卡路里刻度
       ctx3.fillStyle = '#8C867C';
       ctx3.font = '9.5px sans-serif';
       ctx3.textAlign = 'left';
       ctx3.fillText(Math.round(maxK), 2, padT + 5);
       ctx3.fillText('0', 2, padT + plotH);
 
-      // 右側體重刻度 (kg)
       ctx3.fillStyle = '#9A8F9E';
       ctx3.textAlign = 'right';
       ctx3.fillText(maxW.toFixed(1) + 'k', w - 2, padT + 5);
@@ -2117,9 +2377,7 @@
         ctx3.fillText(b.label, cx, h - 5);
       });
 
-      // 先畫體重折線（灰色系 --morandi-weight）
       drawLinePoints(ctx3, weightPts, '#9A8F9E', false);
-      // 標示體重數字在點下方
       weightPts.forEach(p => {
         ctx3.fillStyle = '#7E7282';
         ctx3.font = '9px sans-serif';
@@ -2127,11 +2385,47 @@
         ctx3.fillText(p.val, p.x, Math.min(padT + plotH - 2, p.y + 11));
       });
 
-      // 再畫卡路里折線（深色主線）
       drawLinePoints(ctx3, kcalPts, '#4A4742', true);
     }
 
-    // 4. 連動圓環圖（預設當期：今日/本週/本月；點選柱子時顯示該選定區間）
+    const cCost = document.getElementById('chartDailyCost');
+    const ctxCost = setupCanvas(cCost);
+    if (ctxCost) {
+      const w = cCost.clientWidth, h = cCost.clientHeight;
+      ctxCost.clearRect(0, 0, w, h);
+      const padL = 32, padR = 12, padT = 15, padB = 20;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+
+      const costs = buckets.map(b => Math.round(b.logs.reduce((s, l) => s + (l.cost || 0), 0)));
+      const maxC = Math.max(30, ...costs);
+      const avgC = Math.round(costs.reduce((a, b) => a + b, 0) / n);
+      document.getElementById('statsAvgCost').textContent = `期均 $${avgC}`;
+
+      ctxCost.strokeStyle = '#E2DDD2';
+      [0, 0.5, 1].forEach(r => {
+        const y = padT + plotH * (1 - r);
+        ctxCost.beginPath(); ctxCost.moveTo(padL, y); ctxCost.lineTo(w - padR, y); ctxCost.stroke();
+        ctxCost.fillStyle = '#8C867C';
+        ctxCost.font = '9.5px sans-serif';
+        ctxCost.textAlign = 'left';
+        ctxCost.fillText('$' + Math.round(maxC * r), 2, y + 3);
+      });
+
+      const costPts = [];
+      buckets.forEach((b, idx) => {
+        const cx = padL + (plotW / n) * (idx + 0.5);
+        const y = padT + plotH * (1 - costs[idx] / maxC);
+        costPts.push({ x: cx, y, val: costs[idx] > 0 ? `$${costs[idx]}` : '' });
+
+        ctxCost.fillStyle = '#8C867C';
+        ctxCost.font = '10px sans-serif';
+        ctxCost.textAlign = 'center';
+        ctxCost.fillText(b.label, cx, h - 5);
+      });
+
+      drawLinePoints(ctxCost, costPts, '#C6A477', true);
+    }
+
     const targetIdx = statsSelectedBucketIdx !== null ? statsSelectedBucketIdx : (n - 1);
     const targetBucket = buckets[targetIdx];
     document.getElementById('donutTitleLabel').textContent = `${targetBucket.fullLabel}食物攝取佔比`;
@@ -2144,12 +2438,15 @@
       const cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 6;
 
       const foodSums = state.foods.map(f => {
-        const g = targetBucket.logs.filter(l => l.foodId === f.id || l.foodName === f.name).reduce((s, l) => s + l.grams, 0);
-        return { food: f, grams: Math.round(g) };
+        const matched = targetBucket.logs.filter(l => l.foodId === f.id || l.foodName === f.name);
+        const g = matched.reduce((s, l) => s + l.grams, 0);
+        const cost = matched.reduce((s, l) => s + (l.cost || 0), 0);
+        return { food: f, grams: Math.round(g), cost: Math.round(cost) };
       }).filter(x => x.grams > 0);
 
       const grandTotal = foodSums.reduce((s, x) => s + x.grams, 0);
-      document.getElementById('statsDonutTotalBadge').textContent = `共 ${grandTotal}g`;
+      const grandCost = foodSums.reduce((s, x) => s + x.cost, 0);
+      document.getElementById('statsDonutTotalBadge').textContent = `共 ${grandTotal}g｜$${grandCost}`;
 
       if (grandTotal === 0) {
         ctx4.beginPath();
@@ -2178,7 +2475,7 @@
                 <span class="color-dot" style="background:${item.food.color || '#8DA4B8'};"></span>
                 <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.food.name}</span>
               </div>
-              <strong style="white-space:nowrap;">${item.grams}g (${pct}%)</strong>
+              <strong style="white-space:nowrap;">${item.grams}g (${pct}%)・$${item.cost}</strong>
             </div>
           `;
         }).join('');
@@ -2186,17 +2483,12 @@
     }
   }
 
-  // 綁定長條圖點擊事件：點選單根柱子顯示克數與連動圓環圖，再點一次取消
   document.getElementById('chartStackedGrams').addEventListener('click', function(e) {
     const rect = this.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
     const hit = lastBarHitRects.find(b => clickX >= b.x1 && clickX <= b.x2);
     if (hit) {
-      if (statsSelectedBucketIdx === hit.idx) {
-        statsSelectedBucketIdx = null; // 再點一次取消選取，改回當期(今日/本週/本月)
-      } else {
-        statsSelectedBucketIdx = hit.idx;
-      }
+      statsSelectedBucketIdx = (statsSelectedBucketIdx === hit.idx) ? null : hit.idx;
       playTick();
       renderStatsCharts();
     }
@@ -2228,7 +2520,7 @@
       ctx.beginPath();
       ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
       ctx.fill();
-      if (showVal && p.val > 0) {
+      if (showVal && p.val !== '' && p.val !== 0) {
         ctx.font = '9.5px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(p.val, p.x, p.y - 6);
@@ -2236,7 +2528,6 @@
     });
   }
 
-  // === 日曆與彈窗 ===
   function changeMonth(delta) {
     calCursor.setMonth(calCursor.getMonth() + delta);
     renderCalendarPage();
@@ -2265,9 +2556,7 @@
     const input = document.getElementById('customStickerInput');
     const val = input.value.trim();
     if (!val) return;
-    if (!state.stickers.includes(val)) {
-      state.stickers.push(val);
-    }
+    if (!state.stickers.includes(val)) state.stickers.push(val);
     input.value = '';
     setDaySticker(val);
     showToast(`已新增並套用貼圖 ${val}`);
@@ -2298,13 +2587,15 @@
 
   function renderDayDetailModal() {
     const pet = getPet();
+    const ledger = computeFifoLedger(pet);
     const targetKcal = Number(pet.targetKcal) || 200;
     const selGroups = (pet.mealGroups || []).filter(g => g.date === calSelectedDate);
     const selKcal = Math.round(selGroups.reduce((s, g) => s + g.totalKcal, 0));
+    const selCost = Math.round(selGroups.reduce((s, g) => s + (ledger.groupCostMap[g.id] || 0), 0));
     const selMeta = pet.dayMeta?.[calSelectedDate] || { mood: '', note: '' };
 
     document.getElementById('modalDayTitle').textContent = `${pet.name}・${calSelectedDate}`;
-    document.getElementById('modalDayKcalSub').textContent = `當日總熱量：${selKcal} / ${targetKcal} kcal`;
+    document.getElementById('modalDayKcalSub').textContent = `當日熱量：${selKcal} / ${targetKcal} kcal｜餐費：$${selCost}`;
 
     const curSticker = selMeta.mood || '';
     let stickerHtml = `<button class="sticker-btn ${curSticker === '' ? 'active' : ''}" onclick="setDaySticker('')">無</button>`;
@@ -2317,8 +2608,8 @@
 
     const autoRestockItems = [];
     state.foods.forEach(f => {
-      const info = calcFoodRestockInfo(f, pet);
-      if (info.restockDateStr === calSelectedDate) autoRestockItems.push(f.name);
+      const info = ledger.foodInventorySummary[f.id];
+      if (info && info.restockDateStr === calSelectedDate) autoRestockItems.push(f.name);
     });
 
     const listEl = document.getElementById('modalDayLogsList');
@@ -2344,25 +2635,29 @@
     if (selGroups.length === 0 && !html) {
       html = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:18px 0;">當日尚無進食紀錄</div>`;
     } else {
-      html += selGroups.map(g => `
-        <div class="meal-group-card">
-          <div class="meal-group-head">
-            <span>【${g.meal}】${g.time}・共 ${g.totalGrams}g</span>
-            <div>
-              <span>${Math.round(g.totalKcal)} kcal</span>
-              <button class="del-btn" onclick="deleteMealGroup('${g.id}');renderDayDetailModal();">✕</button>
+      html += selGroups.map(g => {
+        const gCost = Math.round(ledger.groupCostMap[g.id] || 0);
+        return `
+          <div class="meal-group-card">
+            <div class="meal-group-head">
+              <span>【${g.meal}】${g.time}・共 ${g.totalGrams}g</span>
+              <div>
+                <span>${Math.round(g.totalKcal)} kcal・$${gCost}</span>
+                <button class="del-btn" onclick="deleteMealGroup('${g.id}');renderDayDetailModal();">✕</button>
+              </div>
             </div>
+            <div class="meal-group-items">${g.items.map(it => `${it.foodName} ${it.grams}g`).join(' ＋ ')}</div>
+            ${g.memo ? `<div class="meal-group-note">${g.memo}</div>` : ''}
           </div>
-          <div class="meal-group-items">${g.items.map(it => `${it.foodName} ${it.grams}g`).join(' ＋ ')}</div>
-          ${g.memo ? `<div class="meal-group-note">${g.memo}</div>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
     listEl.innerHTML = html;
   }
 
   function renderCalendarPage() {
     const pet = getPet();
+    const ledger = computeFifoLedger(pet);
     const minKcal = Number(pet.minKcal) || 187;
     const targetKcal = Number(pet.targetKcal) || 200;
     const year = calCursor.getFullYear();
@@ -2372,9 +2667,11 @@
 
     const autoRestockMap = {};
     state.foods.forEach(f => {
-      const info = calcFoodRestockInfo(f, pet);
-      if (!autoRestockMap[info.restockDateStr]) autoRestockMap[info.restockDateStr] = [];
-      autoRestockMap[info.restockDateStr].push(f.name);
+      const info = ledger.foodInventorySummary[f.id];
+      if (info) {
+        if (!autoRestockMap[info.restockDateStr]) autoRestockMap[info.restockDateStr] = [];
+        autoRestockMap[info.restockDateStr].push(f.name);
+      }
     });
 
     const firstDay = new Date(year, month, 1).getDay();
@@ -2425,6 +2722,118 @@
       cell.onclick = () => openDayDetailModal(dateStr);
       grid.appendChild(cell);
     }
+  }
+
+  function openBatchModal(foodId) {
+    editingBatchFoodId = foodId;
+    const f = state.foods.find(item => item.id === foodId);
+    if (!f) return;
+
+    document.getElementById('batchModalTitle').textContent = `${f.name}・進貨批次管理`;
+    document.getElementById('batchDateInput').value = getTodayStr();
+    document.getElementById('batchDailyUseInput').value = f.dailyUse || 21;
+    const lastBatch = (f.batches || [])[f.batches.length - 1];
+    document.getElementById('batchPacksInput').value = lastBatch ? lastBatch.packs : 1;
+    document.getElementById('batchPackGramsInput').value = lastBatch ? lastBatch.packGrams : 85;
+    document.getElementById('batchUnitPriceInput').value = '';
+    document.getElementById('batchTotalPriceInput').value = '';
+    syncBatchPriceFields('packs');
+
+    renderBatchModalList();
+    openModal('batchModal');
+  }
+
+  function syncBatchPriceFields(changedSource) {
+    const packs = Math.max(1, Number(document.getElementById('batchPacksInput').value) || 0);
+    const packGrams = Math.max(1, Number(document.getElementById('batchPackGramsInput').value) || 0);
+    const unitInput = document.getElementById('batchUnitPriceInput');
+    const totalInput = document.getElementById('batchTotalPriceInput');
+
+    if (changedSource === 'unit') {
+      const u = parseFloat(unitInput.value) || 0;
+      totalInput.value = u > 0 ? Math.round(u * packs * 10) / 10 : '';
+    } else if (changedSource === 'total') {
+      const t = parseFloat(totalInput.value) || 0;
+      unitInput.value = (t > 0 && packs > 0) ? Math.round((t / packs) * 10) / 10 : '';
+    } else {
+      const u = parseFloat(unitInput.value) || 0;
+      if (u > 0) totalInput.value = Math.round(u * packs * 10) / 10;
+    }
+
+    const totalG = packs * packGrams;
+    const finalTotalCost = parseFloat(totalInput.value) || 0;
+    const perGram = totalG > 0 ? (finalTotalCost / totalG) : 0;
+    document.getElementById('batchCalcPreview').textContent = `總重 ${totalG}g｜單價 $${perGram.toFixed(2)} / g`;
+  }
+
+  function addNewBatch() {
+    const f = state.foods.find(item => item.id === editingBatchFoodId);
+    if (!f) return;
+
+    const date = document.getElementById('batchDateInput').value || getTodayStr();
+    const dailyUse = Math.max(1, Number(document.getElementById('batchDailyUseInput').value) || 20);
+    const packs = Math.max(1, Number(document.getElementById('batchPacksInput').value) || 1);
+    const packGrams = Math.max(1, Number(document.getElementById('batchPackGramsInput').value) || 85);
+    const totalCost = Math.max(0, parseFloat(document.getElementById('batchTotalPriceInput').value) || 0);
+
+    f.dailyUse = dailyUse;
+    if (!Array.isArray(f.batches)) f.batches = [];
+    f.batches.push({
+      id: 'batch_' + Date.now(),
+      date,
+      packs,
+      packGrams,
+      totalCost
+    });
+
+    document.getElementById('batchUnitPriceInput').value = '';
+    document.getElementById('batchTotalPriceInput').value = '';
+    playTick();
+    saveState();
+    renderBatchModalList();
+    refreshUI();
+    showToast(`已新增 ${date} 進貨批次（$${totalCost}）`);
+  }
+
+  function deleteBatch(batchId) {
+    const f = state.foods.find(item => item.id === editingBatchFoodId);
+    if (!f) return;
+    f.batches = (f.batches || []).filter(b => b.id !== batchId);
+    saveState();
+    renderBatchModalList();
+    refreshUI();
+  }
+
+  function renderBatchModalList() {
+    const pet = getPet();
+    const ledger = computeFifoLedger(pet);
+    const info = ledger.foodInventorySummary[editingBatchFoodId];
+    const container = document.getElementById('batchListContainer');
+
+    if (!info || info.batches.length === 0) {
+      container.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:16px 0;">尚無進貨批次，請從上方新增</div>`;
+      return;
+    }
+
+    container.innerHTML = info.batches.map((b, i) => {
+      const unitPrice = Math.round((b.totalCost / Math.max(1, b.packs)) * 10) / 10;
+      const isDepleted = b.remainGrams <= 0;
+      return `
+        <div class="batch-card ${isDepleted ? 'depleted' : ''}">
+          <div class="row-between">
+            <strong>第 ${i + 1} 批（${b.date}）${isDepleted ? '・已吃完' : ''}</strong>
+            <div>
+              <span style="font-weight:700;color:#5E4B32;">$${b.totalCost}（$${unitPrice}/包）</span>
+              <button class="del-btn" onclick="deleteBatch('${b.id}')">✕</button>
+            </div>
+          </div>
+          <div class="row-between" style="color:var(--text-muted);">
+            <span>進貨 ${b.packs} 包 × ${b.packGrams}g（$${b.costPerGram.toFixed(2)}/g）</span>
+            <strong style="color:var(--text-dark);">剩 ${Math.round(b.remainGrams)} / ${b.totalGrams}g</strong>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   function toggleBowlMenu(e) {
@@ -2524,37 +2933,13 @@
     refreshUI();
   }
 
-  function openStockModal(foodId) {
-    editingStockFoodId = foodId;
-    const f = state.foods.find(item => item.id === foodId);
-    if (!f) return;
-    document.getElementById('stockModalTitle').textContent = `${f.name}・庫存設定`;
-    document.getElementById('stockStartDate').value = f.stockStart || getTodayStr();
-    document.getElementById('stockPacks').value = f.packs || 1;
-    document.getElementById('stockPackGrams').value = f.packGrams || 100;
-    document.getElementById('stockDailyGrams').value = f.dailyUse || 25;
-    openModal('stockModal');
-  }
-
-  function saveStockSettings() {
-    const f = state.foods.find(item => item.id === editingStockFoodId);
-    if (!f) return;
-    f.stockStart = document.getElementById('stockStartDate').value || getTodayStr();
-    f.packs = Math.max(1, Number(document.getElementById('stockPacks').value) || 1);
-    f.packGrams = Math.max(1, Number(document.getElementById('stockPackGrams').value) || 100);
-    f.dailyUse = Math.max(1, Number(document.getElementById('stockDailyGrams').value) || 20);
-    closeModal('stockModal');
-    saveState();
-    refreshUI();
-    showToast('已更新庫存與日曆補貨日');
-  }
-
   function addFoodItem() {
     const category = document.getElementById('newFoodCategory').value;
     const name = document.getElementById('newFoodName').value.trim();
     const kcalPerGram = parseFloat(document.getElementById('newFoodKcal').value);
     const packs = Math.max(1, Number(document.getElementById('newFoodPacks').value) || 1);
     const packGrams = Math.max(1, Number(document.getElementById('newFoodPackGrams').value) || 100);
+    const totalCost = Math.max(0, parseFloat(document.getElementById('newFoodTotalCost').value) || 0);
     const dailyUse = Math.max(1, Number(document.getElementById('newFoodDailyUse').value) || 20);
     let isStaple = document.getElementById('newFoodIsStaple').checked;
 
@@ -2571,15 +2956,20 @@
       kcalPerGram,
       isStaple,
       color: randomColor,
-      stockStart: getTodayStr(),
-      packs,
-      packGrams,
-      dailyUse
+      dailyUse,
+      batches: [{
+        id: 'b_' + Date.now(),
+        date: getTodayStr(),
+        packs,
+        packGrams,
+        totalCost
+      }]
     });
     document.getElementById('newFoodName').value = '';
     document.getElementById('newFoodKcal').value = '';
     document.getElementById('newFoodPacks').value = '';
     document.getElementById('newFoodPackGrams').value = '';
+    document.getElementById('newFoodTotalCost').value = '';
     document.getElementById('newFoodDailyUse').value = '';
     closeModal('foodModal');
     saveState();
@@ -2650,7 +3040,7 @@
 
   function createPet() {
     const name = document.getElementById('newPetName').value.trim();
-    const weight = parseFloat(document.getElementById('newPetWeight').value) || 3.7;
+    const weight = parseFloat(document.getElementById('newPetWeight').value) || 3.6;
     if (!name) return;
     const id = 'pet_' + Date.now();
     const minKcal = Math.round(70 * Math.pow(weight, 0.75));
@@ -2673,18 +3063,6 @@
     document.getElementById('newPetName').value = '';
     document.getElementById('newPetWeight').value = '';
     closeModal('petModal');
-    saveState();
-    refreshUI();
-  }
-
-  function updatePetWeight() {
-    const pet = getPet();
-    const w = parseFloat(document.getElementById('petWeightInput').value) || 3.7;
-    pet.weight = w;
-    if (!pet.weightLogs) pet.weightLogs = {};
-    pet.weightLogs[getTodayStr()] = w;
-    pet.minKcal = Math.round(70 * Math.pow(w, 0.75));
-    pet.targetWater = Math.round(w * 50);
     saveState();
     refreshUI();
   }
@@ -2746,10 +3124,12 @@
   function refreshUI() {
     const pet = getPet();
     const bowl = getActiveBowl();
+    const ledger = computeFifoLedger(pet);
     const todayStr = getTodayStr();
     const todayGroups = (pet.mealGroups || []).filter(g => g.date === todayStr);
     const todayKcal = Math.round(todayGroups.reduce((s, g) => s + g.totalKcal, 0));
     const todayGrams = Math.round(todayGroups.reduce((s, g) => s + g.totalGrams, 0));
+    const todayCost = Math.round(todayGroups.reduce((s, g) => s + (ledger.groupCostMap[g.id] || 0), 0));
     const todayWater = pet.waterLogs[todayStr] || 0;
     const minKcal = Number(pet.minKcal) || 187;
     const targetKcal = Number(pet.targetKcal) || 200;
@@ -2762,6 +3142,7 @@
     document.documentElement.style.setProperty('--bowl-color', bowl.color);
 
     document.getElementById('activePetBadge').textContent = pet.name;
+    document.getElementById('topCostPill').textContent = `今日 $${todayCost}`;
     document.getElementById('topKcalPill').textContent = `${todayKcal} / ${targetKcal} kcal`;
     document.getElementById('homeBowlTitle').textContent = `${bowl.name} (${bowl.cap}g)`;
     document.getElementById('homeWaterText').textContent = `喝水 ${todayWater} / ${pet.targetWater} ml`;
@@ -2820,23 +3201,26 @@
     }
     updatePreviewTotal();
 
-    document.getElementById('todayGramsBadge').textContent = `共 ${todayGrams}g`;
+    document.getElementById('todayGramsBadge').textContent = `共 ${todayGrams}g｜$${todayCost}`;
     const homeLogEl = document.getElementById('homeTodayLogList');
     homeLogEl.innerHTML = todayGroups.length === 0
       ? `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:14px 0;">尚無紀錄</div>`
-      : todayGroups.map(g => `
-        <div class="meal-group-card">
-          <div class="meal-group-head">
-            <span>${g.meal}・${g.time}（${g.totalGrams}g）</span>
-            <div>
-              <span>${Math.round(g.totalKcal)} kcal</span>
-              <button class="del-btn" onclick="deleteMealGroup('${g.id}')">✕</button>
+      : todayGroups.map(g => {
+        const gCost = Math.round(ledger.groupCostMap[g.id] || 0);
+        return `
+          <div class="meal-group-card">
+            <div class="meal-group-head">
+              <span>${g.meal}・${g.time}（${g.totalGrams}g）</span>
+              <div>
+                <span>${Math.round(g.totalKcal)} kcal・$${gCost}</span>
+                <button class="del-btn" onclick="deleteMealGroup('${g.id}')">✕</button>
+              </div>
             </div>
+            <div class="meal-group-items">${g.items.map(it => `${it.foodName} ${it.grams}g`).join(' ＋ ')}</div>
+            ${g.memo ? `<div class="meal-group-note">${g.memo}</div>` : ''}
           </div>
-          <div class="meal-group-items">${g.items.map(it => `${it.foodName} ${it.grams}g`).join(' ＋ ')}</div>
-          ${g.memo ? `<div class="meal-group-note">${g.memo}</div>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
     const progMap = pet.todoProgress?.[todayStr] || {};
     let completedCount = 0;
@@ -2855,7 +3239,11 @@
       `;
     }).join('');
     document.getElementById('todoDoneBadge').textContent = `${completedCount}/${state.todoTemplates.length}`;
-    document.getElementById('quickWeightInput').placeholder = `體重(${pet.weight}kg)`;
+
+    const todayLoggedWeight = pet.weightLogs?.[todayStr];
+    document.getElementById('quickWeightInput').placeholder = todayLoggedWeight !== undefined
+      ? `今日已記 ${todayLoggedWeight}kg`
+      : `體重(前次 ${pet.weight}kg)`;
 
     document.getElementById('bowlChipsRow').innerHTML = state.bowls.map(b => `
       <div class="bowl-chip ${b.id === bowl.id ? 'active' : ''}" onclick="selectActiveBowl('${b.id}')">
@@ -2865,7 +3253,7 @@
     `).join('');
 
     document.getElementById('dbFoodList').innerHTML = state.foods.map(f => {
-      const restock = calcFoodRestockInfo(f, pet);
+      const inv = ledger.foodInventorySummary[f.id] || { totalRemainGrams: 0, totalRemainValue: 0, daysLeft: 0, restockDateStr: todayStr, batches: [] };
       return `
         <div class="food-db-card">
           <div class="row-between">
@@ -2876,13 +3264,13 @@
             </div>
             <div style="display:flex;align-items:center;gap:4px;">
               <button class="main-group-btn ${f.isStaple ? 'active' : ''}" onclick="toggleStapleFood('${f.id}')">${f.isStaple ? '主食' : '副食'}</button>
-              <button class="mini-btn" style="padding:1px 6px;font-size:10px;" onclick="openStockModal('${f.id}')">庫存</button>
+              <span class="batch-badge" onclick="openBatchModal('${f.id}')">庫存/批次(${inv.batches.length})</span>
               <button class="del-btn" onclick="deleteFoodItem('${f.id}')">✕</button>
             </div>
           </div>
           <div class="row-between" style="font-size:10px;color:var(--text-muted);">
-            <span>剩 ${restock.remainGrams}g（約 ${restock.daysLeft} 天）</span>
-            <span style="color:#425B70;font-weight:600;">建議補貨：${restock.restockDateStr.slice(5)}</span>
+            <span>剩 ${inv.totalRemainGrams}g（餘值 $${inv.totalRemainValue}・約${inv.daysLeft}天）</span>
+            <span style="color:#425B70;font-weight:600;">補貨：${inv.restockDateStr.slice(5)}</span>
           </div>
         </div>
       `;
@@ -2899,7 +3287,8 @@
       <div class="folder-tab ${p.id === pet.id ? 'active' : ''}" onclick="switchPet('${p.id}')">${p.name}</div>
     `).join('');
     document.getElementById('petNameInput').value = pet.name;
-    document.getElementById('petWeightInput').value = pet.weight;
+    document.getElementById('petWeightInput').value = todayLoggedWeight !== undefined ? todayLoggedWeight : '';
+    document.getElementById('petWeightInput').placeholder = `未量(前次 ${pet.weight}kg)`;
     document.getElementById('petMinKcalInput').value = minKcal;
     document.getElementById('petTargetKcalInput').value = targetKcal;
     document.getElementById('petWaterProgress').textContent = `${todayWater} / ${pet.targetWater} ml`;
